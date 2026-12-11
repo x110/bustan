@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Farm Map</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+  <style>
+    :root { --ink: #1d2a22; --muted: #55625a; --line: #e2e5df; --bg: #fbfaf7; --accent: #1f6b45; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; font: 14px system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+    aside {
+      width: 320px; flex: none; padding: 20px; display: flex; flex-direction: column; gap: 18px;
+      border-right: 1px solid var(--line); overflow-y: auto;
+    }
+    #map { flex: 1; height: 100%; }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0 0 6px; font-size: 13px; }
+    .card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; }
+    .sm { font-size: 12px; color: var(--muted); }
+    .row { display: flex; align-items: center; gap: 8px; }
+    button {
+      font: inherit; color: var(--ink); background: #fff; border: 1px solid #cfd6cf; border-radius: 999px;
+      padding: 8px 14px; min-height: 36px; cursor: pointer;
+    }
+    button:hover { background: #f1f4f0; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: #185636; }
+    input[type=date] { font: inherit; padding: 6px; border: 1px solid #cfd6cf; border-radius: 8px; width: 100%; min-width: 0; }
+    fieldset { border: 0; padding: 0; margin: 0; }
+    legend { padding: 0; }
+    .opt { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; cursor: pointer; }
+    .opt input { margin-top: 3px; }
+    .opt .t { font-weight: 600; }
+    .group { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .03em; text-transform: uppercase; }
+    #status { font-size: 12px; min-height: 16px; }
+    #status.err { color: #b00020; }
+    .legend { background: rgba(251,250,247,.96); border-radius: 12px; padding: 10px 12px; width: 230px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.3); font-size: 12px; color: var(--ink); }
+    .bar { height: 8px; border-radius: 4px; margin: 6px 0 2px; }
+    .bar.veg { background: linear-gradient(to right, #a50026, #f46d43, #fdae61, #fee08b, #d9ef8b, #a6d96a, #66bd63, #1a9850, #006837); }
+    .bar.water { background: linear-gradient(to right, #8c510a, #d8b365, #f5f5f5, #5ab4ac, #01665e); }
+    .legend .ends { display: flex; justify-content: space-between; color: var(--muted); }
+    select { font: inherit; padding: 6px; border: 1px solid #cfd6cf; border-radius: 8px; width: 100%; background: #fff; }
+    .field-label { display: block; margin: 8px 0 2px; }
+    .zone { display: flex; gap: 10px; padding: 6px 0; align-items: flex-start; }
+    .sw { width: 14px; height: 14px; border-radius: 3px; margin-top: 3px; flex: none; }
+    .note { font-size: 12px; color: #7a5a00; background: #fff6d6; border-radius: 8px; padding: 6px 8px; margin-top: 6px; }
+    @media (max-width: 760px) {
+      body { flex-direction: column-reverse; }
+      aside { width: 100%; max-height: 45vh; border-right: 0; border-top: 1px solid var(--line); }
+      #map { height: 55vh; flex: none; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <h1>Farm Map</h1>
+
+    <section class="card" aria-labelledby="fieldTitle">
+      <h2 id="fieldTitle">Farm boundary</h2>
+      <div id="fieldInfo" class="sm">No boundary yet. Draw one on the map.</div>
+      <div class="row" style="margin-top:8px"><button id="redraw" type="button">Draw / redraw</button></div>
+    </section>
+
+    <section>
+      <h2>Date range</h2>
+      <div class="row">
+        <input type="date" id="dFrom" aria-label="From date">
+        <input type="date" id="dTo" aria-label="To date">
+      </div>
+      <div class="row" style="margin-top:8px"><button id="apply" type="button" class="primary">Apply dates</button>
+        <button id="refresh" type="button" title="Ignore saved results and ask Sentinel Hub again">Re-fetch</button></div>
+      <div class="sm" style="margin-top:6px">Shows the least cloudy Sentinel-2 image in this range.</div>
+    </section>
+
+    <fieldset>
+      <legend><h2>Map layer</h2></legend>
+      <label class="opt"><input type="radio" name="layer" value="" checked><span><span class="t">None</span></span></label>
+      <div id="indexList"></div>
+    </fieldset>
+
+    <section>
+      <label class="sm" for="opac">Layer opacity</label>
+      <input type="range" id="opac" min="0.2" max="1" step="0.05" value="0.85" style="width:100%">
+    </section>
+
+    <section class="card" aria-labelledby="zonesTitle">
+      <h2 id="zonesTitle">Management zones</h2>
+      <label class="sm field-label" for="zIndex">Based on</label>
+      <select id="zIndex"></select>
+      <label class="sm field-label" for="zMethod">Zones are</label>
+      <select id="zMethod">
+        <option value="std">Relative to the field average</option>
+        <option value="quantile">Equal thirds of the field</option>
+      </select>
+      <div class="row" style="margin-top:10px">
+        <button id="zCreate" type="button" class="primary">Create zones</button>
+        <button id="zHide" type="button">Hide</button>
+      </div>
+      <div id="zResult"></div>
+    </section>
+
+    <div id="status" role="status"></div>
+  </aside>
+
+  <div id="map"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+  <script>
+    // Start on the farm
+    const START = [23.141305, 53.686864];
+    const START_ZOOM = 14;
+
+    // --- Base layers ---
+    const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+    });
+    const satellite = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19, attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics'
+    });
+    const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/';
+    const labels = [
+      L.tileLayer(esri + 'World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }),
+      L.tileLayer(esri + 'World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })
+    ];
+    const satelliteLabeled = L.layerGroup([satellite, ...labels]);
+
+    const map = L.map('map', { layers: [satelliteLabeled] }).setView(START, START_ZOOM);
+    map.createPane('indices').style.zIndex = 350;   // index images sit under the boundary line
+    L.control.layers({ 'Satellite': satelliteLabeled, 'Map': street }, {}, { collapsed: false, position: 'topright' }).addTo(map);
+    L.control.scale().addTo(map);
+
+    // --- Helpers ---
+    const $ = (id) => document.getElementById(id);
+    function setStatus(msg, isErr) {
+      $('status').textContent = msg || '';
+      $('status').className = isErr ? 'err' : '';
+    }
+
+    // --- Farm boundary (one polygon, saved on the server in farm.geojson) ---
+    const drawnItems = new L.FeatureGroup().addTo(map);
+
+    function areaOf(layer) { return L.GeometryUtil.geodesicArea(layer.getLatLngs()[0]); }
+
+    function describe(layer) {
+      const m2 = areaOf(layer);
+      layer.bindPopup('<b>Farm boundary</b><br>' + (m2 / 10000).toFixed(2) + ' ha<br>' +
+                      Math.round(m2).toLocaleString() + ' m²');
+    }
+    function style(layer) {
+      layer.setStyle({ color: '#ffd400', weight: 3, fillColor: '#ffd400', fillOpacity: 0 });
+    }
+    function updateFieldInfo() {
+      const shapes = drawnItems.getLayers();
+      $('fieldInfo').textContent = shapes.length
+        ? (areaOf(shapes[0]) / 10000).toFixed(2) + ' ha · saved'
+        : 'No boundary yet. Draw one on the map.';
+    }
+
+    async function save() {
+      resetIndexLayers();   // a changed boundary makes the index images stale
+      updateFieldInfo();
+      try {
+        const r = await fetch('/api/boundary', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(drawnItems.toGeoJSON())
+        });
+        if (!r.ok) throw new Error(r.status);
+      } catch (e) {
+        setStatus('Could not save the boundary. Is server.py running?', true);
+      }
+    }
+
+    async function load() {
+      try {
+        const gj = await (await fetch('/api/boundary')).json();
+        L.geoJSON(gj).eachLayer(layer => { style(layer); describe(layer); drawnItems.addLayer(layer); });
+        updateFieldInfo();
+      } catch (e) {
+        setStatus('Could not load the boundary. Is server.py running?', true);
+      }
+    }
+
+    map.addControl(new L.Control.Draw({
+      position: 'topleft',
+      draw: {
+        polygon: { allowIntersection: false, showArea: false, shapeOptions: { color: '#ffd400' } },
+        rectangle: { shapeOptions: { color: '#ffd400' } },
+        polyline: false, circle: false, marker: false, circlemarker: false
+      },
+      edit: { featureGroup: drawnItems }
+    }));
+
+    map.on(L.Draw.Event.CREATED, (e) => {
+      drawnItems.clearLayers();           // only one boundary at a time
+      style(e.layer); describe(e.layer);
+      drawnItems.addLayer(e.layer);
+      save();
+      e.layer.openPopup();
+    });
+    map.on(L.Draw.Event.EDITED, (e) => { e.layers.eachLayer(describe); save(); });
+    map.on(L.Draw.Event.DELETED, save);
+
+    $('redraw').addEventListener('click', () => {
+      new L.Draw.Polygon(map, { allowIntersection: false, showArea: false, shapeOptions: { color: '#ffd400' } }).enable();
+    });
+
+    // --- Index layers: one at a time; every result is cached by (index, dates, boundary) ---
+    const state = {};            // key -> { idx }
+    const cache = new Map();     // request key -> image URL; repeat requests never hit the server
+    const CACHE_MAX = 40;
+    let current = null;          // key of the index shown on the map, or null
+    let shown = null;            // the image overlay currently on the map
+    let opacity = 0.85;
+
+    function hash(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+      return (h >>> 0).toString(36);
+    }
+    function boundaryKey() {
+      const s = drawnItems.getLayers()[0];
+      return s ? hash(JSON.stringify(s.toGeoJSON().geometry)) : '';
+    }
+    const requestKey = (k) => [k, $('dFrom').value, $('dTo').value, boundaryKey()].join('|');
+
+    function hideAllOverlays() { if (shown) { map.removeLayer(shown); shown = null; } }
+
+    function display(url) {
+      hideAllOverlays();
+      const shapes = drawnItems.getLayers();
+      if (!shapes.length) return;
+      shown = L.imageOverlay(url, shapes[0].getBounds(), { opacity, pane: 'indices' }).addTo(map);
+    }
+
+    async function loadLayer(st, force) {
+      if (!drawnItems.getLayers().length) { setStatus('Draw your farm boundary first.', true); return; }
+      const key = requestKey(st.idx.key);
+      setStatus('Loading ' + st.idx.label + '…');
+      try {
+        const r = await fetch(`/api/index.png?index=${st.idx.key}&from=${$('dFrom').value}&to=${$('dTo').value}` +
+                              (force ? '&refresh=1' : ''));
+        if (!r.ok) {
+          const err = await r.json().catch(() => ({}));
+          throw new Error(st.idx.label + ': ' + (err.error || 'request failed (' + r.status + ')'));
+        }
+        const url = URL.createObjectURL(await r.blob());
+        if (cache.has(key)) URL.revokeObjectURL(cache.get(key));
+        cache.set(key, url);
+        if (cache.size > CACHE_MAX) {            // drop the oldest entry
+          const oldest = cache.keys().next().value;
+          URL.revokeObjectURL(cache.get(oldest)); cache.delete(oldest);
+        }
+        if (current === st.idx.key && requestKey(current) === key) display(url);   // still what the user wants
+        setStatus(r.headers.get('X-Cache') === 'HIT' ? 'Loaded from saved results.' : '');
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    }
+
+    function showCurrent() {
+      hideAllOverlays();
+      updateLegend();
+      if (!current) { setStatus(''); return; }
+      const hit = cache.get(requestKey(current));
+      if (hit && drawnItems.getLayers().length) { display(hit); setStatus(''); }
+      else loadLayer(state[current]);
+    }
+
+    function resetIndexLayers() {   // boundary changed: the cache keys no longer match, so just redraw
+      hideZones();
+      if (current) showCurrent(); else hideAllOverlays();
+    }
+
+    // --- Management zones: High / Medium / Low, computed on the server ---
+    const zoneCache = new Map();
+    let zonesShown = null;     // zone image overlay on the map
+    let zonesData = null;      // result being displayed
+
+    const zoneKey = () => ['z', $('zIndex').value, $('zMethod').value, $('dFrom').value, $('dTo').value, boundaryKey()].join('|');
+
+    function hideZones() {
+      if (zonesShown) { map.removeLayer(zonesShown); zonesShown = null; }
+      zonesData = null;
+      $('zResult').innerHTML = '';
+      updateLegend();
+    }
+
+    function renderZones(data) {
+      const shapes = drawnItems.getLayers();
+      if (!shapes.length) return;
+      hideAllOverlays();                       // the zone map replaces the index layer
+      if (zonesShown) map.removeLayer(zonesShown);
+      zonesData = data;
+      zonesShown = L.imageOverlay(data.image, shapes[0].getBounds(), { opacity, pane: 'indices' }).addTo(map);
+      updateLegend();
+
+      const t = data.thresholds, lab = data.index.label;
+      const rows = data.zones.map(z => `
+        <div class="zone"><span class="sw" style="background:${z.color}"></span>
+          <div><b>Zone ${z.zone} · ${z.label}</b><br><span class="sm">${z.action}</span><br>
+          <span class="sm">${z.area_ha.toFixed(2)} ha · ${z.pct.toFixed(0)}% · average ${lab} ${z.mean === null ? '–' : z.mean.toFixed(2)}</span></div></div>`).join('');
+      let notes = `<div class="sm" style="margin-top:6px">High above ${t.high_above.toFixed(2)} · Low below ${t.low_below.toFixed(2)} (${lab})</div>`;
+      if (data.uniform) notes += '<div class="note">The field is fairly uniform for this index, so the zone differences are small.</div>';
+      if (data.pixels < 100) notes += `<div class="note">Only ${data.pixels} clear pixels, so treat these zones as a rough guide.</div>`;
+      $('zResult').innerHTML = rows + notes;
+    }
+
+    async function createZones() {
+      if (!drawnItems.getLayers().length) { setStatus('Draw your farm boundary first.', true); return; }
+      const key = zoneKey();
+      if (zoneCache.has(key)) { renderZones(zoneCache.get(key)); setStatus(''); return; }
+      setStatus('Creating zones…');
+      try {
+        const r = await fetch(`/api/zones?index=${$('zIndex').value}&method=${$('zMethod').value}` +
+                              `&from=${$('dFrom').value}&to=${$('dTo').value}`);
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'request failed (' + r.status + ')');
+        zoneCache.set(key, data);
+        if (zoneCache.size > 10) zoneCache.delete(zoneCache.keys().next().value);
+        renderZones(data);
+        setStatus(data.cache === 'HIT' ? 'Loaded from saved results.' : '');
+      } catch (e) {
+        setStatus(e.message, true);
+      }
+    }
+
+    $('zCreate').addEventListener('click', createZones);
+    $('zHide').addEventListener('click', () => { hideZones(); showCurrent(); });
+
+    // --- Legend (bottom-left of the map) ---
+    const legend = L.control({ position: 'bottomleft' });
+    legend.onAdd = () => { const d = L.DomUtil.create('div', 'legend'); d.hidden = true; return d; };
+    legend.addTo(map);
+
+    function updateLegend() {
+      const box = legend.getContainer();
+      if (zonesShown) {
+        box.hidden = false;
+        box.innerHTML = '<b>Management zones</b>' + (zonesData ? zonesData.zones : []).map(z =>
+          `<div class="zone" style="padding:3px 0"><span class="sw" style="background:${z.color}"></span>
+           <span>Zone ${z.zone} · ${z.label}</span></div>`).join('');
+        return;
+      }
+      if (!current) { box.hidden = true; return; }
+      const i = state[current].idx;
+      box.hidden = false;
+      box.innerHTML = `<b>${i.label}</b><div class="sm">${i.desc}</div><div class="bar ${i.ramp}"></div>
+        <div class="ends"><span>${i.min}</span><span>${i.max}</span></div>`;
+    }
+
+    // --- Sidebar: index list from the server ---
+    async function loadIndices() {
+      try {
+        const list = await (await fetch('/api/indices')).json();
+        const groups = { veg: 'Vegetation', water: 'Moisture and water' };
+        let html = '';
+        for (const [ramp, title] of Object.entries(groups)) {
+          html += `<div class="group">${title}</div>`;
+          for (const i of list.filter(x => x.ramp === ramp)) {
+            state[i.key] = { idx: i };
+            html += `<label class="opt"><input type="radio" name="layer" value="${i.key}">
+              <span><span class="t">${i.label}</span><br><span class="sm">${i.desc}</span></span></label>`;
+          }
+        }
+        $('indexList').innerHTML = html;
+        $('zIndex').innerHTML = list.map(i => `<option value="${i.key}"${i.key === 'ndvi' ? ' selected' : ''}>${i.label}</option>`).join('');
+      } catch (e) {
+        setStatus('Could not load the index list. Is server.py running?', true);
+      }
+    }
+
+    document.addEventListener('change', (e) => {
+      if (e.target.name === 'layer') { current = e.target.value || null; if (current) hideZones(); showCurrent(); }
+    });
+
+    // --- Dates and opacity ---
+    const iso = (d) => d.toISOString().slice(0, 10);
+    $('dFrom').value = iso(new Date(Date.now() - 30 * 86400000));
+    $('dTo').value = iso(new Date());
+    $('apply').addEventListener('click', () => { hideZones(); showCurrent(); });
+    $('refresh').addEventListener('click', () => { if (current) loadLayer(state[current], true); });
+    $('opac').addEventListener('input', (e) => {
+      opacity = +e.target.value;
+      if (shown) shown.setOpacity(opacity);
+      if (zonesShown) zonesShown.setOpacity(opacity);
+    });
+
+    load();
+    loadIndices();
+  </script>
+</body>
+</html>
