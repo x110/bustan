@@ -37,10 +37,6 @@ p { margin: 0; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--frond); outline-offset: 3px; }
 .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
-.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: #fff; font: 700 17px var(--body); text-decoration: none; }
-.btn:hover { background: var(--frond-deep); }
-.btn.light { background: #fff; color: var(--ink); }
-.btn.light:hover { background: var(--sand); }
 
 /* top bar */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
@@ -121,12 +117,6 @@ table.m td.hit { background: #FFF1C2; outline: 3px solid #D99A00; outline-offset
 .limits li { padding-left: 22px; position: relative; font-size: 17px; }
 .limits li::before { content: ""; position: absolute; left: 0; top: 11px; width: 10px; height: 3px; background: var(--frond); }
 
-/* closing */
-.close { background: var(--frond); color: #fff; padding: 84px 0; }
-.close h2 { max-width: 20ch; }
-.close p { margin-top: 16px; color: #DCEADB; max-width: 50ch; }
-.close .cta { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-.close .cta span { font-size: 16px; color: #DCEADB; }
 footer { padding: 30px 0 44px; font-size: 14px; color: var(--muted); }
 footer .wrap { display: grid; gap: 6px; }
 
@@ -163,7 +153,6 @@ footer .wrap { display: grid; gap: 6px; }
       <h1>Know when your palms need water.</h1>
       <p class="lede">Draw your farm. Get one plain answer from satellite photos and weather, and a map of where to look.</p>
       <div class="cta">
-        <a class="btn" href="#early">Ask for early access</a>
         <span>Made for date palm farms in Liwa, Abu Dhabi.</span>
       </div>
     </div>
@@ -288,16 +277,6 @@ footer .wrap { display: grid; gap: 6px; }
   </div>
 </section>
 
-<section class="close" id="early">
-  <div class="wrap">
-    <h2>Try it on your farm.</h2>
-    <p>Bustan is built for Liwa and is not open to the public yet. If you grow date palms and would like to try it, get in touch.</p>
-    <div class="cta">
-      <a class="btn light" href="mailto:hello@example.com">Ask for early access</a>
-      <span>hello@example.com</span>
-    </div>
-  </div>
-</section>
 </main>
 
 <footer>
