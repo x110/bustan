@@ -1,1 +1,1 @@
-{"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [[[53.789272, 23.124184], [53.790988, 23.124421], [53.791112, 23.122334], [53.789508, 23.122176], [53.789272, 23.124184]]]}}]}
+{"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [[[53.661947, 23.118802], [53.662033, 23.119039], [53.665413, 23.120292], [53.66685, 23.116917], [53.663363, 23.115625], [53.661947, 23.118802]]]}}]}

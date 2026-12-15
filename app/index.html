@@ -15,6 +15,7 @@
       width: 320px; flex: none; padding: 20px; display: flex; flex-direction: column; gap: 18px;
       border-right: 1px solid var(--line); overflow-y: auto;
     }
+    #advanced { width: 380px; max-width: 70vw; }
     #map { flex: 1; height: 100%; }
     h1 { margin: 0; font-size: 20px; }
     h2 { margin: 0 0 6px; font-size: 13px; }
@@ -53,29 +54,57 @@
     .badge.ok { background: #2e8b4a; } .badge.watch { background: #d99a00; } .badge.alert { background: #d9534f; }
     .stat { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
     #wsResult svg { width: 100%; height: auto; margin-top: 8px; }
+    .wd-step { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .wd-h { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 4px; }
+    .wd-n { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex: none; }
+    .wd-matrix { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    .wd-matrix { font-size: 11px; }
+    .wd-matrix th, .wd-matrix td { border: 1px solid #d5dbd3; padding: 6px; text-align: left; vertical-align: top; }
+    .wd-matrix td.hit { background: #fff3c4; font-weight: 700; outline: 2px solid #d99a00; outline-offset: -2px; }
+    .wd-days { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    .wd-days th, .wd-days td { padding: 2px 6px; text-align: right; border-bottom: 1px solid #eef1ec; }
+    .wd-days th:first-child, .wd-days td:first-child { text-align: left; }
+    .wd-days tr.counted td { font-weight: 700; background: #eef7f0; }
+    .wd-q { font-weight: 700; margin: 8px 0 2px; }
+    .wd-eq { background: #f3f6f2; border-radius: 8px; padding: 6px 8px; margin: 6px 0; font-size: 12px; }
+    #advanced details { margin-top: 6px; } #advanced summary { cursor: pointer; font-size: 12px; color: var(--muted); }
+    .wd-layer { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
     @media (max-width: 760px) {
       body { flex-direction: column-reverse; }
-      aside { width: 100%; max-height: 45vh; border-right: 0; border-top: 1px solid var(--line); }
+      aside, #advanced { width: 100%; max-width: none; max-height: 45vh; border-right: 0; border-top: 1px solid var(--line); }
       #map { height: 55vh; flex: none; }
     }
     /* ---- Farmer screen (default view); the original sidebar lives behind "Advanced" ---- */
-    body.farmer #advanced, body:not(.farmer) #farmer, body.farmer .leaflet-draw { display: none; }
+    body.farmer #advanced, body:not(.farmer) #farmer, .leaflet-draw { display: none; }
     [hidden] { display: none !important; }
     #farmer { width: 380px; flex: none; padding: 0; gap: 0; display: flex; flex-direction: column; min-height: 0;
       border-right: 1px solid var(--line); overflow: hidden; background: #F6F3EA; }
     #fScroll { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 16px 12px; display: flex; flex-direction: column; gap: 12px; }
     .tabpanel { display: flex; flex-direction: column; gap: 12px; }
     .f-h { margin: 0 0 6px; font-size: 18px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+    .choice { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; min-height: 64px;
+      padding: 12px 14px; border-radius: 14px; border: 1px solid #C9CFC6; background: #fff; cursor: pointer; font: inherit; color: var(--ink); }
+    .choice:hover, .choice:focus-visible { border: 2px solid var(--ink); padding: 11px 13px; }
+    .choice b { display: block; font-size: 16px; }
+    .choice span.d { display: block; font-size: 13px; color: #5b665e; margin-top: 2px; }
+    .choice em { font-style: normal; font-size: 12px; font-weight: 700; background: #E7E7E2; border-radius: 10px; padding: 2px 10px; white-space: nowrap; }
+    .choice em.ok { background: #CFE6D3; } .choice em.watch { background: #F5B63B; } .choice em.investigate { background: #F0A04B; } .choice em.alert { background: #B3261E; color: #fff; }
+    .seg { display: flex; gap: 6px; margin: 8px 0 6px; }
+    .seg button { flex: 1; min-height: 40px !important; border-radius: 10px; font-size: 13px; padding: 4px 8px; }
+    .seg button.on { border: 2px solid var(--ink); font-weight: 700; }
+    .textbtn { background: none; border: 0; padding: 8px 0 0; min-height: 0; width: auto; font-size: 13px; color: #4F5B53; text-decoration: underline; cursor: pointer; }
     .f-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
     .irr-row { display: flex; gap: 8px; margin: 8px 0 6px; }
     .irr-row input, .irr-row select { min-height: 48px; font-size: 17px; box-sizing: border-box; }
     .irr-row input { flex: 1 1 50%; min-width: 120px; width: auto; padding: 6px 12px; border: 2px solid #8a998d; border-radius: 10px; background: #fff; color: inherit; }
     .irr-row input:focus { outline: 3px solid #bcd8c4; border-color: #2e7d4f; }
     .irr-row select { flex: 0 0 auto; width: auto; max-width: 48%; border: 2px solid #8a998d; border-radius: 10px; }
-    .mapsearch { width: 290px; max-width: calc(100vw - 100px); background: #fff; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+    .leaflet-top.leaflet-center { left: 50%; transform: translateX(-50%); }
+    .mapsearch { width: 320px; max-width: calc(100vw - 100px); background: #fff; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
     .mapsearch form { display: flex; margin: 0; }
     .mapsearch input { flex: 1; min-width: 0; min-height: 44px; border: 0; padding: 0 12px; font-size: 15px; border-radius: 10px 0 0 10px; background: transparent; color: #1E2A22; }
     .mapsearch button { min-width: 44px; min-height: 44px; border: 0; background: transparent; cursor: pointer; color: #1E2A22; }
+    @media (max-width: 760px) { .leaflet-top.leaflet-center { top: 54px; } .mapsearch { width: min(320px, calc(100vw - 40px)); } }
     #msList { border-top: 1px solid #e3e8e1; max-height: 240px; overflow-y: auto; }
     #msList button { display: block; width: 100%; text-align: left; padding: 10px 12px; font-size: 14px; line-height: 19px; border-top: 1px solid #eef1ec; }
     .ms-note { padding: 10px 12px; font-size: 13px; line-height: 18px; color: #4F5B53; }
@@ -87,7 +116,15 @@
     .f-label { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #4F5B53; }
     .banner { border-radius: 16px; padding: 16px 18px; background: #E7E7E2; display: flex; flex-direction: column; gap: 6px; }
     .banner.investigate { background: #F0A04B; }
+    .banner.wet { background: #CFE0F2; }
     .banner.ok { background: #CFE6D3; } .banner.watch { background: #F5B63B; } .banner.alert { background: #B3261E; color: #fff; }
+    .wd-bars { margin: 6px 0; display: grid; gap: 6px; }
+    .wd-b { display: grid; grid-template-columns: 96px 1fr auto; gap: 8px; align-items: center; font-size: 12px; }
+    .wd-b .bar { height: 10px; border-radius: 5px; background: #e3e8e3; overflow: hidden; }
+    .wd-b .bar i { display: block; height: 100%; border-radius: 5px; }
+    .wd-rules { margin: 6px 0; padding: 0; list-style: none; font-size: 12px; display: grid; gap: 4px; }
+    .wd-rules li { padding: 5px 8px; border-radius: 8px; background: #f3f6f2; color: #55625a; }
+    .wd-rules li.hit { background: #17251d; color: #fff; font-weight: 700; }
     .b-tag { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
     .b-title { font-size: 24px; line-height: 28px; font-weight: 700; }
     .b-sub { font-size: 15px; line-height: 21px; }
@@ -101,6 +138,7 @@
     .tile .n { font-size: 12px; line-height: 15px; font-weight: 600; text-align: center; }
     .tile .s { font-size: 12px; font-weight: 700; background: #E7E7E2; border-radius: 10px; padding: 1px 8px; }
     .tile .s.investigate { background: #F0A04B; }
+    .tile .s.wet { background: #CFE0F2; }
     .tile .s.ok { background: #CFE6D3; } .tile .s.watch { background: #F5B63B; } .tile .s.alert { background: #B3261E; color: #fff; }
     @media (max-width: 760px) {
       body.farmer { flex-direction: column; }
@@ -114,7 +152,7 @@
     <div id="fScroll">
       <div class="f-head">
         <div><h1>My palm farm</h1><div class="sm" id="fUpdated">Checking the latest satellite photo…</div></div>
-        <button id="fAdv" type="button">Advanced</button>
+        <button id="fAdv" type="button">Explain results</button>
       </div>
 
       <div id="fSetup" class="f-card" hidden>
@@ -123,21 +161,36 @@
         <div class="f-actions">
           <button id="fDraw" type="button" class="primary">Draw my farm</button>
           <button id="fExample" type="button">Try an example farm</button>
-          <button id="fSaved" type="button" hidden>Open my saved farm</button>
           <button id="fDrawCancel" type="button" hidden>Cancel</button>
+        </div>
+      </div>
+
+      <div id="tabFarm" class="tabpanel" role="tabpanel" aria-labelledby="fTileFarm" hidden>
+        <div class="f-card">
+          <h2 class="f-h">Farm summary</h2>
+          <div id="fFarmInfo"></div>
+          <div class="sm" id="fFarmText" hidden></div>
+          <button id="fRedraw" type="button" class="textbtn">Outline not right? Draw it again</button>
+        </div>
+        <div class="f-card" id="fNext">
+          <div class="f-label">What next?</div>
+          <div class="f-actions">
+            <button type="button" class="primary" data-go="water">Check water stress</button>
+            <button type="button" data-go="health">See canopy density</button>
+          </div>
         </div>
       </div>
 
       <div id="tabHealth" class="tabpanel" role="tabpanel" aria-labelledby="fTileHealth" hidden>
         <div id="hBanner" class="banner" role="status" aria-live="polite">
-          <div class="b-tag">Crop health</div><div class="b-title">Checking your crops…</div><div class="b-sub">This takes a few seconds.</div>
+          <div class="b-tag">Canopy density</div><div class="b-title">Measuring your canopy…</div><div class="b-sub">This takes a few seconds.</div>
         </div>
         <div class="f-card" id="hZones" hidden></div>
       </div>
 
       <div id="tabWater" class="tabpanel" role="tabpanel" aria-labelledby="fTileWater" hidden>
-        <div id="fBanner" class="banner" role="status" aria-live="polite">
-          <div class="b-tag">Checking</div><div class="b-title">Checking your farm…</div><div class="b-sub">This takes a few seconds.</div>
+        <div id="wBanner" class="banner" role="status" aria-live="polite">
+          <div class="b-tag">Water stress</div><div class="b-title">Checking your farm…</div><div class="b-sub">This takes a few seconds.</div>
         </div>
         <div class="f-card" id="wResult" hidden></div>
         <div class="f-card" id="wIrrCard">
@@ -152,32 +205,29 @@
     </div>
 
     <div class="tiles" id="fTabs" role="tablist" aria-label="Farm checks" hidden>
-      <button type="button" class="tile on" role="tab" id="fTileHealth" data-tab="health" aria-selected="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14z"/><path d="M5 19l7-7"/></svg>
-        <span class="n">Crop health</span><span class="s" id="fTileHealthState">Map</span></button>
+      <button type="button" class="tile" role="tab" id="fTileFarm" data-tab="farm" aria-selected="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l7-4 9 5-2 10-9 3-5-6z"/></svg>
+        <span class="n">My farm</span><span class="s" id="fTileFarmState">View</span></button>
       <button type="button" class="tile" role="tab" id="fTileWater" data-tab="water" aria-selected="false">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
         <span class="n">Water stress</span><span class="s" id="fTileState">–</span></button>
-      <button type="button" class="tile" role="tab" aria-disabled="true" title="Coming soon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9c3-3 6 3 9 0s6 3 9 0"/><path d="M3 15c3-3 6 3 9 0s6 3 9 0"/></svg>
-        <span class="n">Too much water</span><span class="s">Soon</span></button>
-      <button type="button" class="tile" role="tab" aria-disabled="true" title="Coming soon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>
-        <span class="n">Harvest order</span><span class="s">Soon</span></button>
+      <button type="button" class="tile" role="tab" id="fTileHealth" data-tab="health" aria-selected="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14z"/><path d="M5 19l7-7"/></svg>
+        <span class="n">Canopy density</span><span class="s" id="fTileHealthState">Map</span></button>
     </div>
   </aside>
 
   <aside id="advanced">
     <button id="aBack" type="button">← Farm status</button>
-    <h1>Farm Map</h1>
+    <h1>Explain results</h1>
 
-    <section class="card" aria-labelledby="fieldTitle">
-      <h2 id="fieldTitle">Farm boundary</h2>
-      <div id="fieldInfo" class="sm">No boundary yet. Draw one on the map.</div>
-      <div class="row" style="margin-top:8px"><button id="redraw" type="button">Draw / redraw</button></div>
+    <section class="card" aria-labelledby="wdTitle">
+      <h2 id="wdTitle">Water stress: how your result was worked out</h2>
+      <div class="sm">Two questions: are the palms drying, and do they get the water they need?</div>
+      <div id="wdBody"><div class="sm" style="margin-top:8px">Nothing calculated yet.</div></div>
     </section>
 
-    <section>
+    <section hidden>
       <h2>Date range</h2>
       <div class="row">
         <input type="date" id="dFrom" aria-label="From date">
@@ -188,42 +238,17 @@
       <div class="sm" style="margin-top:6px">Shows the least cloudy Sentinel-2 image in this range.</div>
     </section>
 
-    <fieldset>
-      <legend><h2>Map layer</h2></legend>
-      <label class="opt"><input type="radio" name="layer" value="" checked><span><span class="t">None</span></span></label>
-      <div id="indexList"></div>
-    </fieldset>
 
-    <section>
-      <label class="sm" for="opac">Layer opacity</label>
+
+
+    <section class="card" aria-label="Relevant spectral indices">
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend><h2>Relevant spectral indices</h2><div class="sm">Tap a layer to show it, tap it again to hide it.</div></legend>
+        <label class="opt" hidden><input type="radio" name="layer" value="" checked><span><span class="t">None</span></span></label>
+        <div id="indexList"></div>
+      </fieldset>
+      <label class="sm" for="opac" style="display:block;margin-top:6px">Layer opacity</label>
       <input type="range" id="opac" min="0.2" max="1" step="0.05" value="0.85" style="width:100%">
-    </section>
-
-    <section class="card" aria-labelledby="zonesTitle">
-      <h2 id="zonesTitle">Management zones</h2>
-      <label class="sm field-label" for="zIndex">Based on</label>
-      <select id="zIndex"></select>
-      <label class="sm field-label" for="zMethod">Zones are</label>
-      <select id="zMethod">
-        <option value="std">Relative to the field average</option>
-        <option value="quantile">Equal thirds of the field</option>
-      </select>
-      <div class="row" style="margin-top:10px">
-        <button id="zCreate" type="button" class="primary">Create zones</button>
-        <button id="zHide" type="button">Hide</button>
-      </div>
-      <div id="zResult"></div>
-    </section>
-
-    <section class="card" aria-labelledby="wsTitle">
-      <h2 id="wsTitle">Early water stress</h2>
-      <div class="sm">Canopy moisture (NDMI) of vegetated pixels: 90-day trend and the latest 15 days compared with the 15 days before. Ends on the “To” date above.</div>
-      <div class="row" style="margin-top:10px">
-        <button id="wsRun" type="button" class="primary">Analyse</button>
-        <button id="wsHide" type="button">Hide map</button>
-        <button id="wsRefresh" type="button" title="Ignore saved results and ask Sentinel Hub again">Re-fetch</button>
-      </div>
-      <div id="wsResult"></div>
     </section>
 
     <div id="status" role="status"></div>
@@ -274,12 +299,6 @@
     function style(layer) {
       layer.setStyle({ color: '#ffd400', weight: 3, fillColor: '#ffd400', fillOpacity: 0 });
     }
-    function updateFieldInfo() {
-      const shapes = drawnItems.getLayers();
-      $('fieldInfo').textContent = shapes.length
-        ? (areaOf(shapes[0]) / 10000).toFixed(2) + ' ha · saved'
-        : 'No boundary yet. Draw one on the map.';
-    }
 
     // The server reads the farm outline from its saved file, so anything that asks it for satellite results
     // must wait until the newest outline has been saved. boundaryPending is that wait.
@@ -292,9 +311,8 @@
       let done;
       const earlier = boundaryPending;                                 // saves go one after another, never out of order
       boundaryPending = new Promise(resolve => { done = resolve; });   // set before anything below can start a request
-      savedFarm = null;     // the file on the server is about to change
+      farmerTab = 'farm';   // a new outline starts on the farm summary
       resetIndexLayers();   // a changed boundary makes the index images stale
-      updateFieldInfo();
       (async () => {
         try {
           await earlier;
@@ -311,19 +329,14 @@
       return boundaryPending;
     }
 
-    let savedFarm = null;      // the boundary saved on the server, kept until the farmer chooses to open it
     function showGeoJSON(gj) {
       drawnItems.clearLayers();
       L.geoJSON(gj).eachLayer(layer => { style(layer); describe(layer); drawnItems.addLayer(layer); });
-      updateFieldInfo();
     }
     async function load() {
       try {
-        const gj = await (await fetch('/api/boundary')).json();
-        savedFarm = (gj.features || []).length ? gj : null;      // offered on the welcome card, not opened automatically
-        updateFieldInfo();
         await loadFarmSettings();
-        syncFarmerState(false);   // always start on the welcome card: search, draw, try an example or open the saved farm
+        syncFarmerState(false);   // always start on the welcome card: search, draw or try an example
       } catch (e) {
         setStatus('Could not load the boundary. Is server.py running?', true);
       }
@@ -354,14 +367,26 @@
     map.on(L.Draw.Event.CREATED, () => syncFarmerState(true));
     map.on(L.Draw.Event.EDITED, () => syncFarmerState(false));
     map.on(L.Draw.Event.DELETED, () => syncFarmerState(false));
-    map.on(L.Draw.Event.DRAWSTART, () => { drawing = true; });
-    map.on(L.Draw.Event.DRAWSTOP, () => { drawing = false; lastDrawStop = Date.now(); setSetupDrawing(false); });
+    map.on(L.Draw.Event.DRAWSTART, () => {
+      drawing = true;
+      if (drawnItems.getLayers().length) {            // drawing again over an existing farm
+        $('fRedraw').textContent = 'Cancel';
+        $('fFarmText').textContent = 'Tap the corners of your farm on the map. Tap the first corner again to finish.'; $('fFarmText').hidden = false;
+      }
+    });
+    map.on(L.Draw.Event.DRAWSTOP, () => {
+      drawing = false; lastDrawStop = Date.now(); setSetupDrawing(false);
+      $('fRedraw').textContent = 'Outline not right? Draw it again';
+      if (drawnItems.getLayers().length) applyTab();  // back to the ready card (or the open tab) and its heading line
+    });
 
     // --- Search for a place on the map (OpenStreetMap Nominatim), or type coordinates ---
     let searchMarker = null;
     function clearSearchMarker() { if (searchMarker) { map.removeLayer(searchMarker); searchMarker = null; } }
+    // Leaflet only has corner positions, so add a top-centre strip of our own for the search box
+    map._controlCorners.topcenter = L.DomUtil.create('div', 'leaflet-top leaflet-center', map._controlContainer);
     const SearchControl = L.Control.extend({
-      options: { position: 'topleft' },
+      options: { position: 'topcenter' },
       onAdd() {
         const box = L.DomUtil.create('div', 'mapsearch');
         box.innerHTML = `<form role="search">
@@ -430,10 +455,8 @@
     map.on('click', (e) => {
       if (drawing || Date.now() - lastDrawStop < 400) return;      // clicks while drawing are not location lookups
       const txt = e.latlng.lat.toFixed(6) + ', ' + e.latlng.lng.toFixed(6);
-      const farm = insideFarm(e.latlng)
-        ? `<div class="sm">Inside your farm · ${(areaOf(drawnItems.getLayers()[0]) / 10000).toFixed(1)} ha</div>` : '';
       coordPopup.setLatLng(e.latlng)
-        .setContent(`<b>Location</b><div>${txt}</div>${farm}<button type="button" class="copy" data-coords="${txt}">Copy coordinates</button>`)
+        .setContent(`<b>Location</b><div>${txt}</div><button type="button" class="copy" data-coords="${txt}">Copy coordinates</button>`)
         .openOn(map);
     });
     map.getContainer().addEventListener('click', async (e) => {
@@ -441,10 +464,6 @@
       if (!btn) return;
       try { await navigator.clipboard.writeText(btn.dataset.coords); btn.textContent = 'Copied'; }
       catch (err) { btn.textContent = btn.dataset.coords; }       // clipboard blocked: show the text so it can be selected
-    });
-
-    $('redraw').addEventListener('click', () => {
-      new L.Draw.Polygon(map, { allowIntersection: false, showArea: false, shapeOptions: { color: '#ffd400' } }).enable();
     });
 
     // --- Index layers: one at a time; every result is cached by (index, dates, boundary) ---
@@ -502,7 +521,6 @@
     }
 
     function showCurrent() {
-      hideChange();
       hideAllOverlays();
       updateLegend();
       if (!current) { setStatus(''); return; }
@@ -516,177 +534,26 @@
       if (current) showCurrent(); else hideAllOverlays();
     }
 
-    // --- Management zones: High / Medium / Low, computed on the server ---
-    const zoneCache = new Map();
+    // --- Zone maps drawn over the farm (Crop health and Water stress tabs) ---
     let zonesShown = null;     // zone image overlay on the map
     let zonesData = null;      // result being displayed
-
-    const zoneKey = () => ['z', $('zIndex').value, $('zMethod').value, $('dFrom').value, $('dTo').value, boundaryKey()].join('|');
+    let zoneKind = null;       // 'health' (green cover), 'water' (moisture now) or 'waterchange' while a farmer zone map is on the map
 
     function hideZones() {
       if (zonesShown) { map.removeLayer(zonesShown); zonesShown = null; }
-      zonesData = null;
-      $('zResult').innerHTML = '';
+      zonesData = null; zoneKind = null;
       updateLegend();
     }
 
-    function renderZones(data) {
+    function showMapOverlay(data, kind) {   // a farmer zone map drawn over the farm
       const shapes = drawnItems.getLayers();
       if (!shapes.length) return;
-      hideChange();
-      hideAllOverlays();                       // the zone map replaces the index layer
+      hideAllOverlays();
       if (zonesShown) map.removeLayer(zonesShown);
-      zonesData = data;
+      zonesData = data; zoneKind = kind;
       zonesShown = L.imageOverlay(data.image, shapes[0].getBounds(), { opacity, pane: 'indices' }).addTo(map);
       updateLegend();
-
-      const t = data.thresholds, lab = data.index.label;
-      const rows = data.zones.map(z => `
-        <div class="zone"><span class="sw" style="background:${z.color}"></span>
-          <div><b>Zone ${z.zone} · ${z.label}</b><br><span class="sm">${z.action}</span><br>
-          <span class="sm">${z.area_ha.toFixed(2)} ha · ${z.pct.toFixed(0)}% · average ${lab} ${z.mean === null ? '–' : z.mean.toFixed(2)}</span></div></div>`).join('');
-      let notes = `<div class="sm" style="margin-top:6px">High above ${t.high_above.toFixed(2)} · Low below ${t.low_below.toFixed(2)} (${lab})</div>`;
-      if (data.uniform) notes += '<div class="note">The field is fairly uniform for this index, so the zone differences are small.</div>';
-      if (data.pixels < 100) notes += `<div class="note">Only ${data.pixels} clear pixels, so treat these zones as a rough guide.</div>`;
-      $('zResult').innerHTML = rows + notes;
     }
-
-    async function createZones() {
-      if (!drawnItems.getLayers().length) { setStatus('Draw your farm boundary first.', true); return; }
-      await boundaryReady();
-      const key = zoneKey();
-      if (zoneCache.has(key)) { renderZones(zoneCache.get(key)); setStatus(''); return; }
-      setStatus('Creating zones…');
-      try {
-        const r = await fetch(`/api/zones?index=${$('zIndex').value}&method=${$('zMethod').value}` +
-                              `&from=${$('dFrom').value}&to=${$('dTo').value}`);
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.error || 'request failed (' + r.status + ')');
-        zoneCache.set(key, data);
-        if (zoneCache.size > 10) zoneCache.delete(zoneCache.keys().next().value);
-        renderZones(data);
-        setStatus(data.cache === 'HIT' ? 'Loaded from saved results.' : '');
-      } catch (e) {
-        setStatus(e.message, true);
-      }
-    }
-
-    $('zCreate').addEventListener('click', createZones);
-    $('zHide').addEventListener('click', () => { hideZones(); showCurrent(); });
-
-    // --- Early water stress: NDMI trend + change map, computed on the server ---
-    const stressCache = new Map();
-    let changeShown = null;    // NDMI change image overlay on the map
-    let lastChange = null;     // latest change result, to redraw when switching screens
-
-    function hideChange() {
-      if (changeShown) { map.removeLayer(changeShown); changeShown = null; updateLegend(); }
-    }
-
-    function showChange(data) {
-      const shapes = drawnItems.getLayers();
-      if (!shapes.length) return;
-      hideAllOverlays(); hideZones();
-      if (changeShown) map.removeLayer(changeShown);
-      lastChange = data;
-      const farmer = document.body.classList.contains('farmer');
-      changeShown = L.imageOverlay(farmer ? data.farmer_image : data.image, shapes[0].getBounds(), { opacity, pane: 'indices' }).addTo(map);
-      updateLegend();
-    }
-
-    const sgn = (v, d = 2) => (v > 0 ? '+' : '') + v.toFixed(d);
-
-    function trendSvg(points, win) {
-      const W = 300, H = 130, pl = 36, pr = 8, pt = 8, pb = 20;
-      const t = (d) => new Date(d + 'T00:00:00Z').getTime();
-      const t0 = Math.min(t(points[0].date), t(win.prev_from));
-      const t1 = Math.max(t(points[points.length - 1].date), t(win.recent_to));
-      const vals = points.map(p => p.ndmi);
-      const lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max(0.02, (hi - lo) * 0.2);
-      const ymin = lo - pad, ymax = hi + pad;
-      const x = (d) => pl + (t(d) - t0) / Math.max(1, t1 - t0) * (W - pl - pr);
-      const y = (v) => pt + (ymax - v) / (ymax - ymin) * (H - pt - pb);
-      const band = (a, b, fill, op) =>
-        `<rect x="${x(a)}" y="${pt}" width="${Math.max(1, x(b) - x(a))}" height="${H - pt - pb}" fill="${fill}" opacity="${op}"/>`;
-      const line = points.map((p, i) => (i ? 'L' : 'M') + x(p.date).toFixed(1) + ',' + y(p.ndmi).toFixed(1)).join('');
-      const dots = points.map(p => `<circle cx="${x(p.date).toFixed(1)}" cy="${y(p.ndmi).toFixed(1)}" r="2.5" fill="#1f6b45"><title>${p.date}: NDMI ${p.ndmi.toFixed(3)}</title></circle>`).join('');
-      const txt = 'font-size="10" fill="#55625a"';
-      return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="NDMI trend, last 90 days">
-        ${band(win.prev_from, win.prev_to, '#999', .12)}${band(win.recent_from, win.recent_to, '#f0b400', .2)}
-        <line x1="${pl}" y1="${H - pb}" x2="${W - pr}" y2="${H - pb}" stroke="#cfd6cf"/>
-        <path d="${line}" fill="none" stroke="#1f6b45" stroke-width="1.6"/>${dots}
-        <text x="${pl - 4}" y="${pt + 8}" text-anchor="end" ${txt}>${ymax.toFixed(2)}</text>
-        <text x="${pl - 4}" y="${H - pb}" text-anchor="end" ${txt}>${ymin.toFixed(2)}</text>
-        <text x="${pl}" y="${H - 6}" ${txt}>${points[0].date.slice(5)}</text>
-        <text x="${W - pr}" y="${H - 6}" text-anchor="end" ${txt}>${win.recent_to.slice(5)}</text>
-      </svg>
-      <div class="sm">NDMI per clear pass. Yellow = latest 15 days, grey = the 15 days before.</div>`;
-    }
-
-    function renderStress(ts, ch) {
-      let h = '';
-      if (ch.data) {
-        const c = ch.data;
-        const msg = { OK: 'No widespread drying detected.',
-                      Watch: 'Part of the farm is drying. Check irrigation in the red areas.',
-                      Alert: 'A large share of the farm is drying. Inspect the red areas soon.' }[c.status];
-        h += `<div style="margin-top:10px"><span class="badge ${c.status.toLowerCase()}">${c.status}</span>
-          <span class="sm">${c.pct_drying.toFixed(0)}% of vegetated area drying</span></div>
-          <div class="sm" style="margin-top:4px">${msg}</div>
-          <div class="stat sm" style="margin-top:6px"><span>Drying area</span><b>${c.drying_ha.toFixed(1)} of ${c.vegetated_ha.toFixed(1)} ha</b></div>
-          <div class="stat sm"><span>Average NDMI, latest 15 days</span><b>${c.mean_recent.toFixed(3)}</b></div>
-          <div class="stat sm"><span>Average NDMI, 15 days before</span><b>${c.mean_prev.toFixed(3)}</b></div>`;
-      } else {
-        h += `<div class="note">Change map: ${ch.error}</div>`;
-      }
-      if (ts.data) {
-        const s = ts.data.summary;
-        h += `<div class="stat sm" style="margin-top:6px"><span>Latest NDMI (${s.latest_date})</span><b>${s.latest.toFixed(3)}</b></div>
-          <div class="stat sm"><span>Change vs previous 15 days (farm mean)</span><b>${s.change === null ? '–' : sgn(s.change, 3)}</b></div>`;
-        h += trendSvg(ts.data.points, ts.data.windows);
-        if (s.n_recent < 2) h += '<div class="note">Fewer than 2 clear passes in the latest 15 days, so the trend is uncertain.</div>';
-      } else {
-        h += `<div class="note">Trend: ${ts.error}</div>`;
-      }
-      if (ch.data) {
-        const th = ch.data.thresholds;
-        h += `<div class="sm" style="margin-top:6px">A pixel counts as drying if NDMI fell by more than ${th.dry_drop}. Watch at ${th.watch_pct}% drying, Alert at ${th.alert_pct}%. Only pixels with NDVI ≥ ${th.veg_min} are counted.</div>`;
-      }
-      $('wsResult').innerHTML = h;
-    }
-
-    async function runStress(force) {
-      if (!drawnItems.getLayers().length) { setStatus('Draw your farm boundary first.', true); renderFarmerEmpty(); return; }
-      await boundaryReady();
-      const key = ['ws', $('dTo').value, boundaryKey()].join('|');
-      if (!force && stressCache.has(key)) {
-        const c = stressCache.get(key);
-        renderStress(c.ts, c.ch); showWaterMap(c.ch.data); setStatus('');
-        return;
-      }
-      setStatus('Analysing water stress…');
-      const q = 'to=' + $('dTo').value + (force ? '&refresh=1' : '');
-      const get = async (url) => {
-        try {
-          const r = await fetch(url), d = await r.json();
-          return r.ok ? { data: d } : { error: d.error || 'request failed (' + r.status + ')' };
-        } catch (e) { return { error: e.message }; }
-      };
-      const [ts, ch] = await Promise.all([get('/api/timeseries?' + q), get('/api/change?' + q)]);
-      if (ts.data && ch.data) {
-        stressCache.set(key, { ts, ch });
-        if (stressCache.size > 10) stressCache.delete(stressCache.keys().next().value);
-      }
-      renderStress(ts, ch);
-      showWaterMap(ch.data);
-      const failed = !!(ts.error || ch.error);
-      setStatus(failed ? 'Some results could not be loaded.' :
-                (ts.data.cache === 'HIT' && ch.data.cache === 'HIT' ? 'Loaded from saved results.' : ''), failed);
-    }
-
-    $('wsRun').addEventListener('click', () => runStress(false));
-    $('wsRefresh').addEventListener('click', () => runStress(true));
-    $('wsHide').addEventListener('click', () => { hideChange(); showCurrent(); });
 
     // --- Farmer screen: plain words, one answer ---
 
@@ -695,12 +562,6 @@
     const fractionWord = (p) => p <= 12 ? 'a small part' : p <= 22 ? 'about a fifth' : p <= 29 ? 'about a quarter'
       : p <= 38 ? 'about a third' : p <= 55 ? 'about half' : p <= 70 ? 'about two thirds' : 'most of it';
     const niceDate = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-
-    function setBanner(cls, tag, title, sub) {
-      $('fBanner').className = 'banner ' + cls;
-      $('fBanner').innerHTML = `<div class="b-tag">${esc(tag)}</div><div class="b-title">${esc(title)}</div><div class="b-sub">${esc(sub)}</div>`;
-    }
-    function setTile(cls, text) { $('fTileState').className = 's ' + cls; $('fTileState').textContent = text; }
 
     function renderFarmerEmpty() { syncFarmerState(false); }
 
@@ -711,45 +572,76 @@
         if (drawnItems.getLayers().length) map.fitBounds(drawnItems.getBounds(), { padding: [30, 30] });
       }, 0);
       if (farmerMode) { hideZones(); syncFarmerState(false); }
-      else if (lastChange) showChange(lastChange);
+      else hideZones();
     }
     $('fAdv').addEventListener('click', () => setMode(false));
-    $('aBack').addEventListener('click', () => setMode(true));
-    // --- Farmer tabs: Crop health (NDVI zones) and Water stress ---
-    // Edit these words freely. Zone 1 = strongest, 3 = weakest (relative to the rest of the farm).
-    const HEALTH = {
-      1: { name: 'Strong growth', todo: 'Keep doing what you are doing.' },
-      2: { name: 'Average growth', todo: 'Keep an eye on these areas.' },
-      3: { name: 'Weak growth', todo: 'Check these areas first.' }
-    };
-    let farmerTab = 'health';            // the first tab opens by default
-    const isFarmer = () => document.body.classList.contains('farmer');
-    const healthCache = new Map();
-
-    function showWaterMap(data) {        // the water-stress map belongs to its tab (and to Advanced)
-      if (data && !isFarmer()) showChange(data);      // the farmer's water tab shows blocks, not this map
+    function renderFarmInfo() {          // basic facts about the farm, worked out here from the outline
+      const layer = drawnItems.getLayers()[0];
+      if (!layer) return;
+      const ring = layer.getLatLngs()[0], ha = areaOf(layer) / 10000;
+      let per = 0;
+      for (let i = 0; i < ring.length; i++) per += ring[i].distanceTo(ring[(i + 1) % ring.length]);
+      const c = layer.getBounds().getCenter();
+      const irr = irrigation.value === '' ? 'Not entered yet' : irrigation.value + (irrigation.unit === 'm3' ? ' m³' : ' mm') + ' per week';
+      const row = (k, v) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`;
+      $('fFarmInfo').innerHTML = row('Size', haText(ha) + ' ha') + row('Around the edge', (per / 1000).toFixed(1) + ' km') +
+        row('Centre', c.lat.toFixed(5) + ', ' + c.lng.toFixed(5)) + row('Water you give', esc(irr));
+      $('fFarmText').hidden = true;
+      $('fTileFarmState').textContent = haText(ha) + ' ha';
     }
+    $('fRedraw').addEventListener('click', () => {      // draw the outline again: the new one replaces the old when finished
+      if (drawing && drawHandler) { drawHandler.disable(); return; }          // the button says "Cancel" while drawing
+      drawHandler = new L.Draw.Polygon(map, { allowIntersection: false, showArea: false, shapeOptions: { color: '#ffd400' } });
+      drawHandler.enable();
+    });
+    $('aBack').addEventListener('click', () => setMode(true));
+    // --- Farmer tabs: Canopy density (SAVI zones) and Water stress ---
+    // Edit these words freely. Zone 1 = densest, 3 = sparsest (compared with the rest of the farm).
+    // Plain description only: less cover can also mean wider spacing, young palms or recent pruning.
+    const HEALTH = {
+      1: { name: 'Dense', todo: 'The greenest part of your farm.' },
+      2: { name: 'Medium', todo: 'Close to your farm’s average.' },
+      3: { name: 'Sparse', todo: 'Open ground between palms: wider spacing, young palms, pruning or bare patches.' }
+    };
+    let farmerTab = 'farm';              // after drawing, the farmer first sees the farm summary
+    const isFarmer = () => document.body.classList.contains('farmer');
 
-    function selectTab(tab) {
-      farmerTab = tab;
+    function selectTab(tab) {            // the farm summary is home: tapping the open Water stress tab again goes back to it
+      farmerTab = (tab === farmerTab && tab !== 'farm') ? 'farm' : tab;
+      applyTab();
+    }
+    function applyTab() {                // show what the current tab needs (the map is never moved here)
+      const tab = farmerTab || 'farm', has = drawnItems.getLayers().length > 0;
       document.querySelectorAll('#fTabs [data-tab]').forEach(b => {
         const on = b.dataset.tab === tab;
         b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
       });
-      $('tabHealth').hidden = tab !== 'health';
-      $('tabWater').hidden = tab !== 'water';
-      if (!drawnItems.getLayers().length) return;
-      if (tab === 'health') { hideChange(); runHealth(false); }
-      else { hideChange(); hideZones(); runWater(false); }
+      $('tabFarm').hidden = !has || tab !== 'farm';
+      $('tabHealth').hidden = !has || tab !== 'health';
+      $('tabWater').hidden = !has || tab !== 'water';
+      if (!has) return;
+      if (tab === 'farm') {
+        if (!drawing) renderFarmInfo();
+        $('fUpdated').textContent = 'Farm summary';
+      }
+      const kind = tab === 'health' ? 'health' : tab === 'water' ? 'water' : null;
+      if (kind !== zoneKind || !kind) hideZones();       // the map shows only the zones of the tab that is open
+      // all results are worked out in the background; the open tab shows its own
+      runHealth(false); runWater(false);
     }
     $('fTabs').addEventListener('click', (e) => {
       const b = e.target.closest('[data-tab]');
       if (b) selectTab(b.dataset.tab);
     });
+    $('fNext').addEventListener('click', (e) => {      // "What next?" on the farm summary opens the matching tab
+      const b = e.target.closest('[data-go]');
+      if (b) selectTab(b.dataset.go);
+    });
 
+    const healthCache = new Map();
     function healthLoading() {
       $('hBanner').className = 'banner';
-      $('hBanner').innerHTML = '<div class="b-tag">Crop health</div><div class="b-title">Checking your crops…</div><div class="b-sub">This takes a few seconds.</div>';
+      $('hBanner').innerHTML = '<div class="b-tag">Canopy density</div><div class="b-title">Measuring your canopy…</div><div class="b-sub">This takes a few seconds.</div>';
       $('hZones').hidden = true;
     }
     function healthRange() {             // the last 30 days, ending on the "To" date
@@ -758,13 +650,13 @@
       return [d.toISOString().slice(0, 10), to];
     }
     function renderHealth(data, from, to) {
-      $('fUpdated').textContent = 'Satellite photos up to ' + niceDate(to);
+      if (farmerTab === 'health') $('fUpdated').textContent = 'Satellite photos up to ' + niceDate(to);
       const even = data.uniform;
       $('hBanner').className = 'banner';
-      $('hBanner').innerHTML = `<div class="b-tag">Crop health</div>
-        <div class="b-title">${even ? 'Your farm looks very even' : 'Your crop health map'}</div>
-        <div class="b-sub">${even ? 'Growth is similar everywhere, so the differences between areas are small.'
-                                  : 'Green is growing strongest, red is weakest. Check the red areas first. Colours compare areas within your own farm.'}</div>`;
+      $('hBanner').innerHTML = `<div class="b-tag">Canopy density</div>
+        <div class="b-title">${even ? 'Your farm looks very even' : 'Canopy density on your farm'}</div>
+        <div class="b-sub">${even ? 'Canopy density is similar everywhere, so the differences between areas are small.'
+                                  : 'Dark green is the densest and sand colour the sparsest. Colours compare areas within your own farm.'}</div>`;
       const rows = data.zones.map(z => `
         <div class="zone"><span class="sw" style="background:${z.color}"></span>
           <div><b>${HEALTH[z.zone].name}</b><br><span class="sm">${HEALTH[z.zone].todo}</span><br>
@@ -773,38 +665,36 @@
       $('hZones').innerHTML = rows + few + `<div class="sm" style="margin-top:6px">Based on satellite photos from ${niceDate(from)} to ${niceDate(to)}.</div>`;
       $('hZones').hidden = false;
     }
+    let healthInflight = null;
+    function showHealth(d, from, to) {
+      renderHealth(d, from, to);                              // only fills the Canopy density panel
+      if (isFarmer() && farmerTab === 'health') showMapOverlay(d, 'health');   // the map shows zones only while that tab is open
+    }
     async function runHealth(force) {
       if (!drawnItems.getLayers().length) return;
       await boundaryReady();
       const [from, to] = healthRange(), bk = boundaryKey();
       const key = ['h', from, to, bk].join('|');
-      if (!force && healthCache.has(key)) {
-        const d = healthCache.get(key);
-        renderZones(d); renderHealth(d, from, to);
-        return;
-      }
+      if (!force && healthCache.has(key)) { showHealth(healthCache.get(key), from, to); return; }
+      if (healthInflight === key) return;                     // already on its way; it will show when it arrives
+      healthInflight = key;
       healthLoading();
       try {
-        const r = await fetch(`/api/zones?index=ndvi&method=std&from=${from}&to=${to}`);
+        const r = await fetch(`/api/zones?index=savi&palette=cover&method=std&from=${from}&to=${to}`);
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || 'request failed (' + r.status + ')');
         if (bk !== boundaryKey()) return;                      // the outline changed while this loaded; a newer request is on its way
         healthCache.set(key, d);
         if (healthCache.size > 10) healthCache.delete(healthCache.keys().next().value);
-        if (isFarmer() && farmerTab !== 'health') return;      // the farmer moved on while this loaded
-        renderZones(d); renderHealth(d, from, to);
+        showHealth(d, from, to);
       } catch (e) {
-        $('hBanner').innerHTML = `<div class="b-tag">No result</div><div class="b-title">We couldn’t map your crop health</div><div class="b-sub">${esc(e.message)}</div>`;
+        $('hBanner').innerHTML = `<div class="b-tag">No result</div><div class="b-title">We couldn’t map your canopy density</div><div class="b-sub">${esc(e.message)}</div>`;
         $('hZones').hidden = true;
-      }
+      } finally { if (healthInflight === key) healthInflight = null; }
     }
 
-    // --- Water stress for the whole farm (one unit): plant response (NDMI trend) + water supply (demand vs irrigation) ---
-    const STATE_PILL = { normal: ['ok', 'Fine'], early: ['watch', 'Warning'], investigate: ['investigate', 'Check'], high: ['alert', 'Alert'], unknown: ['', '–'] };
-    const STATE_TAG = { normal: 'Normal', early: 'Early warning', investigate: 'Investigate', high: 'High concern', unknown: 'More information' };
-    const STATE_BANNER = { normal: 'ok', early: 'watch', investigate: 'investigate', high: 'alert', unknown: '' };
+    // --- Water the farm gets ---
     let irrigation = { value: '', unit: 'mm' };   // water the farm gets per week, entered once
-    const waterCache = new Map();
     let irrTimer = null, savePending = Promise.resolve();
 
     function saveFarmSettings() {
@@ -827,30 +717,95 @@
     function irrigationChanged() {                     // saved shortly after the farmer stops typing
       irrigation = { value: $('wIrr').value, unit: $('wUnit').value };
       clearTimeout(irrTimer);
-      irrTimer = setTimeout(async () => { await saveFarmSettings(); runWater(false); }, 800);
+      waterLoading(); setTile('', '–');                  // the old answer no longer matches the new value: do not leave it showing
+      irrTimer = setTimeout(async () => { await saveFarmSettings(); runWater(false); }, 400);
     }
     $('wIrr').addEventListener('input', irrigationChanged);
     $('wUnit').addEventListener('change', irrigationChanged);
 
-    function renderWater(data) {
-      const r = data.result;
-      setBanner(STATE_BANNER[r.state], STATE_TAG[r.state], r.title, r.explanation);
-      setTile(STATE_PILL[r.state][0], STATE_PILL[r.state][1]);
-      $('fUpdated').textContent = 'Checked ' + niceDate(data.as_of);
-      $('wResult').innerHTML = `<div class="f-label">What to do</div><div class="b-sub" style="margin-top:4px">${esc(r.action)}</div>` +
-        (r.error ? `<div class="sm" style="margin-top:6px">Satellite data problem: ${esc(r.error)}</div>` : '');
-      $('wResult').hidden = false;
+    // --- Water stress: plants (NDMI change) + water (what the farmer enters) ---
+    const waterCache = new Map();
+    let waterInflight = null;
+    const WATER_BANNER = { ok: 'ok', short: 'watch', excess: 'wet', drying: 'alert', unknown: '' };
+    const num = (v, n = 1) => (v === null || v === undefined || Number.isNaN(v)) ? '–' : Number(v).toFixed(n);
+    const sgn = (v, n = 2) => (v === null || v === undefined) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(n);
+    function waterLoading() {
+      $('wBanner').className = 'banner';
+      $('wBanner').innerHTML = '<div class="b-tag">Water stress</div><div class="b-title">Checking your farm…</div><div class="b-sub">This takes a few seconds.</div>';
+      $('wResult').hidden = true;
     }
+    function renderNumbers(d) {
+      const p = d.plants, w = d.water, s = d.settings, day = niceDate, e = esc;
+      const bar = (label, v, max, color, text) => `<div class="wd-b"><span>${label}</span><span class="bar"><i style="width:${Math.max(2, Math.min(100, 100 * Math.max(0, v) / (max || 1)))}%;background:${color}"></i></span><b>${text}</b></div>`;
+      const step = (n, title, body) => `<div class="wd-step"><div class="wd-h"><span class="wd-n">${n}</span>${title}</div>${body}</div>`;
 
+      let s1;
+      if (!p) s1 = `<div class="note">${e(d.plants_error || 'No satellite result')}</div>`;
+      else if (!p.enough) s1 = `<div class="sm">Each 3-week period needs at least ${s.min_passes} clear satellite photos. Found ${p.n_current} in the latest 3 weeks and ${p.n_previous} in the 3 weeks before, so there is no plant answer yet.</div>`;
+      else {
+        const mx = Math.max(p.current, p.previous) * 1.05;
+        s1 = `<div class="sm">The satellite measures how much water is in the leaves. For each 3-week period we take the median of the clear photos, so one odd photo cannot decide.</div>
+          <div class="wd-bars">${bar(day(p.windows.previous_from) + ' to ' + day(p.windows.previous_to), p.previous, mx, '#9fb9a8', p.previous.toFixed(3))}${bar(day(p.windows.current_from) + ' to ' + day(p.windows.current_to), p.current, mx, p.declining ? '#8c510a' : '#2e7d4f', p.current.toFixed(3))}</div>
+          <div class="wd-eq">Change = ${p.current.toFixed(3)} − ${p.previous.toFixed(3)} = <b>${sgn(p.change, 3)}</b> (drying if ${sgn(-s.drop, 2)} or lower) → <b>${p.declining ? 'drying' : 'not drying'}</b></div>`;
+      }
+
+      let s2, s3;
+      if (!w) s2 = s3 = `<div class="note">${e(d.water_error || 'No weather result')}</div>`;
+      else {
+        s2 = `<div class="wd-q">What does ET₀ mean?</div>
+          <div class="sm">ET₀ tells us how much water the weather would remove from a reference surface through evaporation and plant transpiration. Temperature, sunshine, wind and humidity all influence this water demand. The hotter, sunnier, windier and drier the weather, the higher ET₀ generally becomes.</div>
+          <div class="sm">Over the last ${w.days} days, ET₀ was <b>${num(w.et0_mm)} mm</b>, averaging approximately ${num(w.et0_per_day)} mm per day.</div>
+          <div class="wd-q">How much water does a date palm use?</div>
+          <div class="sm">To estimate date palm water consumption, we multiply ET₀ by the crop coefficient (Kc).</div>
+          <div class="sm">For this calculation, we use Kc = ${w.kc}, a reference mid-season value from FAO-56 for date palms.</div>
+          <div class="sm">This means the estimated crop evapotranspiration (ETc) is approximately ${Math.round(w.kc * 100)}% of ET₀.</div>
+          <div class="wd-eq">ETc = Kc × ET₀ = ${w.kc} × ${num(w.et0_mm)} = <b>${num(w.need_mm)} mm</b> needed</div>
+          <div class="sm">This is a reference starting value, not a measurement of actual water consumption on your farm. Actual water use can vary depending on palm canopy size, planting density, weather conditions and orchard management.</div>`;
+        if (!w.irrigation_entered) s3 = '<div class="note">No irrigation entered yet, so supply cannot be checked.</div>';
+        else {
+          const got = w.given_mm + w.rain_counted_mm, mx = Math.max(w.need_mm, got) * 1.05;
+          s3 = `<div class="sm">Irrigation ${num(w.irrigation_week_mm)} mm/week × ${w.days}/7 × ${w.efficiency} efficiency = ${num(w.given_mm)} mm. Rain counted (days of ${s.rain_min} mm or more, 80% of it) = ${num(w.rain_counted_mm)} mm.</div>
+            <div class="wd-bars">${bar('Need', w.need_mm, mx, '#9fb9a8', num(w.need_mm) + ' mm')}${bar('Received', got, mx, w.short ? '#F5B63B' : w.excess ? '#3B82C4' : '#2e7d4f', num(got) + ' mm')}</div>
+            <div class="wd-eq">Received − need = <b>${sgn(w.surplus_mm, 1)} mm</b> (${sgn(w.excess_pct, 0)}%). Short if ${s.deficit_pct}% or more below, more than needed if ${s.excess_pct}% or more above → <b>${w.short ? 'short' : w.excess ? 'more than needed' : 'about right'}</b></div>`;
+        }
+      }
+      const row = p && p.enough ? (p.declining ? 'drying' : 'stable') : null;
+      const col = w && w.irrigation_entered ? (w.short ? 'short' : w.excess ? 'excess' : 'ok') : null;
+      const lo = (1 - s.deficit_pct / 100).toFixed(2), hi = (1 + s.excess_pct / 100).toFixed(2), th = s.drop.toFixed(2);
+      const cell = (r, c, title, rule) => `<td${row === r && col === c ? ' class="hit"' : ''}><b>${title}</b><br><span class="sm">${rule}</span></td>`;
+      const dry = `ΔNDMI ≤ −${th}`, stb = `ΔNDMI > −${th}`;
+      const matrix = `<table class="wd-matrix"><tr><th rowspan="2">Plant response</th><th colspan="3">Water balance B = (R + I) ÷ ETc</th></tr>
+        <tr><th>Deficit<br><span class="sm">B ≤ ${lo}</span></th><th>Balanced<br><span class="sm">${lo} &lt; B &lt; ${hi}</span></th><th>Surplus<br><span class="sm">B ≥ ${hi}</span></th></tr>
+        <tr><th>Declining<br><span class="sm">ΔNDMI ≤ −${th}</span></th>${cell('drying', 'short', 'Palms are drying', 'stress likely: inspect, add water')}${cell('drying', 'ok', 'Palms are drying', 'non-water cause likely')}${cell('drying', 'excess', 'Palms are drying', 'check drainage, salinity, roots')}</tr>
+        <tr><th>Stable<br><span class="sm">ΔNDMI &gt; −${th}</span></th>${cell('stable', 'short', 'Water may be short', 'early warning')}${cell('stable', 'ok', 'Water looks enough', 'normal')}${cell('stable', 'excess', 'Water may be more than needed', 'possible over-irrigation')}</tr></table>
+        <div class="sm">R = rain that counts, I = irrigation × efficiency (what reaches the roots), ETc = Kc × ET₀. B is the share of the palms’ water need that was received. The highlighted cell is the rule that matched.</div>`;
+      const res = `<div class="wd-eq"><b>${e(d.title)}</b></div>` + (row === 'drying' && !col ? '<div class="sm">Palms are drying, but no irrigation is entered, so the water side is unknown.</div>' : '')
+        + (!row ? '<div class="sm">Not enough clear satellite photos to judge the plants yet, so no cell is highlighted.</div>' : (!col ? '<div class="sm">No irrigation entered yet, so only the plant row applies.</div>' : ''))
+        + matrix + (d.map ? `<div class="sm" style="margin-top:6px">Map: ${num(d.map.drying_ha)} ha (${num(d.map.drying_pct, 0)}% of the palms) dropped by ${s.drop.toFixed(2)} or more.</div>` : d.map_error ? `<div class="note">Map: ${e(d.map_error)}</div>` : '');
+      $('wdBody').innerHTML = step(1, 'Are the palms drying?', s1) + step(2, 'What the palms need', s2) + step(3, 'What they received', s3) + step(4, 'Your result', res);
+    }
+    function renderWater(d) {
+      $('wBanner').className = 'banner ' + WATER_BANNER[d.state];
+      $('wBanner').innerHTML = `<div class="b-tag">Water stress</div><div class="b-title">${esc(d.title)}</div><div class="b-sub">${esc(d.explanation)}</div>`;
+      setTile(d.state === 'unknown' ? '' : WATER_BANNER[d.state], { ok: 'Fine', short: 'Short', excess: 'Too much', drying: 'Drying', unknown: '–' }[d.state]);
+      $('wResult').innerHTML = `<div class="f-label">What to do</div><div class="b-sub" style="margin-top:4px">${esc(d.action)}</div>` +
+        (d.map_error ? `<div class="sm" style="margin-top:6px">Map: ${esc(d.map_error)}</div>` : '') +
+        (d.state === 'drying' && d.map ? `<div class="sm" style="margin-top:6px">Drying areas: about ${haText(d.map.drying_ha)} ha, ${Math.round(d.map.drying_pct)}% of your palms.</div>` : '');
+      $('wResult').hidden = false;
+      if (farmerTab === 'water') $('fUpdated').textContent = 'Checked ' + niceDate(d.as_of);
+      renderNumbers(d);
+      if (isFarmer() && farmerTab === 'water' && d.map) showMapOverlay({ image: d.map.image, zones: [] }, 'water');
+    }
+    function setTile(cls, text) { $('fTileState').className = 's ' + cls; $('fTileState').textContent = text; }
     async function runWater(force) {
       if (!drawnItems.getLayers().length) return;
-      await savePending;                                       // the server reads the saved irrigation
-      await boundaryReady();                                   // ...and the saved farm outline
+      await savePending; await boundaryReady();               // the server reads the saved outline and irrigation
       const bk = boundaryKey();
       const key = ['w', $('dTo').value, bk, irrigation.value, irrigation.unit].join('|');
       if (!force && waterCache.has(key)) { renderWater(waterCache.get(key)); return; }
-      setBanner('', 'Checking', 'Checking your farm…', 'This takes a few seconds.');
-      $('wResult').hidden = true;
+      if (waterInflight === key) return;
+      waterInflight = key;
+      waterLoading();
       try {
         const r = await fetch('/api/waterstress?to=' + $('dTo').value + (force ? '&refresh=1' : ''));
         const d = await r.json();
@@ -858,12 +813,13 @@
         if (bk !== boundaryKey()) return;                      // the outline changed while this loaded; a newer request is on its way
         waterCache.set(key, d);
         if (waterCache.size > 10) waterCache.delete(waterCache.keys().next().value);
-        if (isFarmer() && farmerTab !== 'water') return;       // the farmer moved on while this loaded
         renderWater(d);
       } catch (e) {
-        setBanner('', 'No result', 'We couldn’t check your farm', e.message);
+        $('wBanner').className = 'banner';
+        $('wBanner').innerHTML = `<div class="b-tag">No result</div><div class="b-title">We couldn’t check your farm</div><div class="b-sub">${esc(e.message)}</div>`;
         $('wResult').hidden = true; setTile('', '–');
-      }
+        $('wdBody').innerHTML = `<div class="note">${esc(e.message)}</div>`;
+      } finally { if (waterInflight === key) waterInflight = null; }
     }
 
     // --- First visit: draw the farm or try an example ---
@@ -875,14 +831,13 @@
       $('fSetupText').textContent = on
         ? 'Tap the corners of your farm on the map. Tap the first corner again to finish.'
         : 'Search for your farm on the map, then draw its outline. Or try an example farm to see how the app works.';
-      $('fDraw').hidden = on; $('fExample').hidden = on; $('fSaved').hidden = on || !savedFarm; $('fDrawCancel').hidden = !on;
+      $('fDraw').hidden = on; $('fExample').hidden = on; $('fDrawCancel').hidden = !on;
     }
     $('fDraw').addEventListener('click', () => {
       drawHandler = new L.Draw.Polygon(map, { allowIntersection: false, showArea: false, shapeOptions: { color: '#ffd400' } });
       drawHandler.enable(); setSetupDrawing(true);
     });
     $('fDrawCancel').addEventListener('click', () => { if (drawHandler) drawHandler.disable(); setSetupDrawing(false); });
-    $('fSaved').addEventListener('click', () => { showGeoJSON(savedFarm); syncFarmerState(true); });
     $('fExample').addEventListener('click', async () => {
       showGeoJSON(EXAMPLE_FARM);
       await save();
@@ -893,17 +848,16 @@
     function syncFarmerState(fit) {
       const has = drawnItems.getLayers().length > 0;
       $('fSetup').hidden = has; $('fTabs').hidden = !has;
-      $('tabHealth').hidden = !has || farmerTab !== 'health';
-      $('tabWater').hidden = !has || farmerTab !== 'water';
-      $('fSaved').hidden = has || !savedFarm || drawing;
       if (has) clearSearchMarker();
       if (!has) {
-        hideChange(); hideZones();
+        $('tabFarm').hidden = true; $('tabHealth').hidden = true; $('tabWater').hidden = true;
+        hideZones();
         $('fUpdated').textContent = 'No farm boundary yet';
         return;
       }
       if (fit) map.fitBounds(drawnItems.getBounds(), { padding: [30, 30] });
-      if (isFarmer()) selectTab(farmerTab);
+      if (isFarmer()) applyTab();
+      else { $('tabFarm').hidden = true; $('tabHealth').hidden = true; $('tabWater').hidden = true; }
     }
 
     // --- Legend (bottom-left of the map) ---
@@ -913,26 +867,19 @@
 
     function updateLegend() {
       const box = legend.getContainer();
-      if (changeShown) {
-        box.hidden = false;
-        if (document.body.classList.contains('farmer')) {
-          box.innerHTML = '<b>Red = drying</b>';
-          return;
-        }
-        box.innerHTML = '<b>NDMI change</b><div class="sm">Latest 15 days vs the 15 days before (vegetated pixels only)</div>' +
-          '<div class="bar chg"></div><div class="ends"><span>Drier −0.15</span><span>+0.15 Wetter</span></div>';
-        return;
-      }
       if (zonesShown) {
         box.hidden = false;
         if (document.body.classList.contains('farmer')) {
-          box.innerHTML = '<b>Crop health</b>' + (zonesData ? zonesData.zones : []).map(z =>
-            `<div class="zone" style="padding:3px 0"><span class="sw" style="background:${z.color}"></span><span>${HEALTH[z.zone].name}</span></div>`).join('');
+          if (zoneKind === 'water') {
+            box.innerHTML = '<b>Water stress</b><div class="zone" style="padding:3px 0"><span class="sw" style="background:#8c510a"></span><span>Drying compared with the 3 weeks before</span></div>';
+            return;
+          }
+          const title = 'Canopy density', nameOf = (z) => HEALTH[z.zone].name;
+          box.innerHTML = '<b>' + title + '</b>' + (zonesData ? zonesData.zones : []).map(z =>
+            `<div class="zone" style="padding:3px 0"><span class="sw" style="background:${z.color}${z.color.toLowerCase() === '#f5f5f5' ? ';border:1px solid #bbb' : ''}"></span><span>${nameOf(z)}</span></div>`).join('');
           return;
         }
-        box.innerHTML = '<b>Management zones</b>' + (zonesData ? zonesData.zones : []).map(z =>
-          `<div class="zone" style="padding:3px 0"><span class="sw" style="background:${z.color}"></span>
-           <span>Zone ${z.zone} · ${z.label}</span></div>`).join('');
+        box.hidden = true;
         return;
       }
       if (!current) { box.hidden = true; return; }
@@ -957,14 +904,20 @@
           }
         }
         $('indexList').innerHTML = html;
-        $('zIndex').innerHTML = list.map(i => `<option value="${i.key}"${i.key === 'ndvi' ? ' selected' : ''}>${i.label}</option>`).join('');
       } catch (e) {
         setStatus('Could not load the index list. Is server.py running?', true);
       }
     }
 
+    document.addEventListener('click', (e) => {              // tapping the layer that is already on switches it off
+      if (e.target.name === 'layer' && e.target.value && e.target.value === current) {
+        const none = document.querySelector('input[name=layer][value=""]');
+        none.checked = true; none.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
     document.addEventListener('change', (e) => {
       if (e.target.name === 'layer') { current = e.target.value || null; if (current) hideZones(); showCurrent(); }
+      if (e.target.name === 'wdlayer') showWdLayer(e.target.value);
     });
 
     // --- Dates and opacity ---
@@ -977,7 +930,6 @@
       opacity = +e.target.value;
       if (shown) shown.setOpacity(opacity);
       if (zonesShown) zonesShown.setOpacity(opacity);
-      if (changeShown) changeShown.setOpacity(opacity);
     });
 
     load();

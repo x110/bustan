@@ -13,6 +13,7 @@ import io
 import json
 import math
 import os
+import hmac
 import time
 from datetime import date, timedelta
 
@@ -167,6 +168,25 @@ def build_evalscript(idx):
 
 
 app = Flask(__name__)
+
+# Optional password. Set BUSTAN_PASSWORD in .env to ask for it before anything
+# loads (needed when sharing through ngrok). Leave it empty for local use.
+APP_PASSWORD = os.environ.get("BUSTAN_PASSWORD", "")
+
+
+@app.before_request
+def require_password():
+    if not APP_PASSWORD:
+        return None
+    auth = request.authorization
+    ok = (auth is not None and auth.password is not None
+          and hmac.compare_digest(auth.password.encode(), APP_PASSWORD.encode()))
+    if ok:
+        return None
+    return Response("Password needed.", 401,
+                    {"WWW-Authenticate": 'Basic realm="Bustan"'})
+
+
 _token = {"value": None, "expires": 0}
 
 
@@ -223,7 +243,7 @@ def list_indices():
     return jsonify([
         {"key": k, "label": v["label"], "desc": v["desc"], "ramp": v["ramp"],
          "min": v["min"], "max": v["max"]}
-        for k, v in INDICES.items()
+        for k, v in INDICES.items() if k in ("ndvi", "savi", "ndmi")      # only the layers that matter for the farmer tabs
     ])
 
 
@@ -310,6 +330,11 @@ ZONES = [
     {"zone": 3, "label": "Low", "action": "Prioritize field inspection", "color": (217, 83, 79)},
 ]
 
+# Colours for the farmer's Crop health map: dark green = dense cover, sand = sparse cover (no good/bad red)
+COVER_COLORS = {1: (27, 94, 54), 2: (125, 178, 86), 3: (224, 205, 150)}
+# Colours (with see-through amount) for the plant-moisture map: blue-green = more moisture, near-clear = middle, brown = less
+MOISTURE_COLORS = {1: (53, 151, 143, 205), 2: (245, 245, 245, 70), 3: (140, 81, 10, 205)}
+
 # Returns [value, valid]. Clouds, cloud shadow and snow (SCL 3, 8, 9, 10, 11) are marked invalid.
 ZONE_EVALSCRIPT = """//VERSION=3
 function setup() {
@@ -324,10 +349,19 @@ function evaluatePixel(s) {
 """
 
 
-def zone_evalscript(idx):
+def zone_evalscript(idx, veg_only=False):
+    """veg_only: count only vegetated pixels (NDVI >= VEG_MIN), so bare sand and buildings are left out of the zones."""
+    bands = list(idx["bands"])
+    extra = ""
+    if veg_only:
+        for b in ("B04", "B08"):
+            if b not in bands:
+                bands.append(b)
+        extra = f" && ((s.B08 - s.B04) / (s.B08 + s.B04)) >= {VEG_MIN}"
     return (ZONE_EVALSCRIPT
-            .replace("__BANDS__", json.dumps(idx["bands"] + ["SCL", "dataMask"]))
-            .replace("__FORMULA__", idx["formula"]))
+            .replace("__BANDS__", json.dumps(bands + ["SCL", "dataMask"]))
+            .replace("__FORMULA__", idx["formula"])
+            .replace("!bad && isFinite(v)", "!bad && isFinite(v)" + extra))
 
 
 def fetch_cached(payload, ext, force=False, url=None):
@@ -350,7 +384,7 @@ def fetch_cached(payload, ext, force=False, url=None):
     return r.content, "MISS"
 
 
-def classify_zones(content, idx, method, width_m, height_m):
+def classify_zones(content, idx, method, width_m, height_m, palette="risk"):
     arr = tifffile.imread(io.BytesIO(content)).astype("float32")
     if arr.ndim == 3 and arr.shape[0] == 2 and arr.shape[2] != 2:
         arr = np.moveaxis(arr, 0, -1)
@@ -388,10 +422,16 @@ def classify_zones(content, idx, method, width_m, height_m):
     for z in ZONES:
         mask = valid_up & (cls == z["zone"])
         n = int(mask.sum())
-        rgba[mask] = (*z["color"], 205)
+        col, alpha = z["color"], 205
+        if palette == "cover":
+            col = COVER_COLORS[z["zone"]]
+        elif palette == "moisture":
+            *col, alpha = MOISTURE_COLORS[z["zone"]]
+            col = tuple(col)
+        rgba[mask] = (*col, alpha)
         stats.append({
             "zone": z["zone"], "label": z["label"], "action": z["action"],
-            "color": "#%02x%02x%02x" % z["color"],
+            "color": "#%02x%02x%02x" % col,
             "area_ha": n * cell_m2 / 10000,
             "pct": 100 * n / total,
             "mean": float(smooth[mask].mean()) if n else None,
@@ -452,12 +492,13 @@ def zones():
             "width": width, "height": height,
             "responses": [{"identifier": "default", "format": {"type": "image/tiff"}}],
         },
-        "evalscript": zone_evalscript(idx),
+        "evalscript": zone_evalscript(idx, veg_only=request.args.get("veg") == "1"),
     }
 
     try:
         content, cache_state = fetch_cached(payload, "tif", bool(request.args.get("refresh")))
-        result = classify_zones(content, idx, method, width_m, height_m)
+        result = classify_zones(content, idx, method, width_m, height_m,
+                                request.args.get("palette") if request.args.get("palette") in ("cover", "moisture") else "risk")
     except ValueError as e:
         return jsonify(error=str(e)), 422
     except Exception as e:
@@ -466,275 +507,11 @@ def zones():
     return jsonify(result)
 
 
-# ---------------- Early water stress: NDMI trend and change map ----------------
-VEG_MIN = 0.2                  # count only vegetated pixels (NDVI >= this); bare sand and buildings are left out
-TREND_DAYS = 90                # length of the NDMI time series
-WINDOW_DAYS = 15               # "recent" and "previous" periods compared by the change map
-DRY_DROP = 0.05                # a pixel is "drying" if NDMI fell by more than this
-WATCH_PCT, ALERT_PCT = 15, 30  # share of vegetated area drying -> Watch / Alert
-MIN_PIXELS = 9
-
-# Statistical API: farm mean NDMI and NDVI per day, clouds/shadow/snow (SCL 3, 8, 9, 10, 11) and non-vegetated pixels excluded.
-STATS_EVALSCRIPT = """//VERSION=3
-function setup() {
-  return {
-    input: [{ bands: ["B04", "B08", "B11", "SCL", "dataMask"] }],
-    output: [{ id: "ndmi", bands: 1, sampleType: "FLOAT32" },
-             { id: "ndvi", bands: 1, sampleType: "FLOAT32" },
-             { id: "dataMask", bands: 1 }]
-  };
-}
-function evaluatePixel(s) {
-  const bad = [3, 8, 9, 10, 11].indexOf(s.SCL) >= 0;
-  const ndvi = (s.B08 - s.B04) / (s.B08 + s.B04);
-  const ndmi = (s.B08 - s.B11) / (s.B08 + s.B11);
-  const ok = s.dataMask === 1 && !bad && isFinite(ndvi) && isFinite(ndmi) && ndvi >= __VEG__;
-  return { ndmi: [ndmi], ndvi: [ndvi], dataMask: [ok ? 1 : 0] };
-}
-""".replace("__VEG__", str(VEG_MIN))
-
-# Process API: one image per period with [NDMI, NDVI, valid]
-CHANGE_EVALSCRIPT = """//VERSION=3
-function setup() {
-  return { input: ["B04", "B08", "B11", "SCL", "dataMask"], output: { bands: 3, sampleType: "FLOAT32" } };
-}
-function evaluatePixel(s) {
-  const bad = [3, 8, 9, 10, 11].indexOf(s.SCL) >= 0;
-  const ndvi = (s.B08 - s.B04) / (s.B08 + s.B04);
-  const ndmi = (s.B08 - s.B11) / (s.B08 + s.B11);
-  const ok = s.dataMask === 1 && !bad && isFinite(ndvi) && isFinite(ndmi);
-  return [ok ? ndmi : 0, ok ? ndvi : 0, ok ? 1 : 0];
-}
-"""
-
-
-def farm_setup():
-    """Boundary geometry plus the image size used by the Process API (about 10 m per pixel)."""
-    features = read_boundary().get("features", [])
-    if not features:
-        return None
-    geometry = features[0]["geometry"]
-    coords = geometry["coordinates"][0]
-    lons, lats = [c[0] for c in coords], [c[1] for c in coords]
-    west, east, south, north = min(lons), max(lons), min(lats), max(lats)
-    mid_lat = (north + south) / 2
-    width_m = (east - west) * 111320 * math.cos(math.radians(mid_lat))
-    height_m = (north - south) * 110540
-    scale = min(1.0, 2500 / max(width_m / 10, height_m / 10, 1))
-    return {
-        "geometry": geometry, "bbox": [west, south, east, north], "mid_lat": mid_lat,
-        "width_m": width_m, "height_m": height_m,
-        "width": max(1, int(width_m / 10 * scale)), "height": max(1, int(height_m / 10 * scale)),
-    }
-
-
-def end_date():
-    try:
-        return date.fromisoformat(request.args.get("to", ""))
-    except ValueError:
-        return date.today()
-
-
-def windows(end):
-    """(previous_from, previous_to, recent_from, recent_to): two back-to-back periods ending at `end`."""
-    recent_from = end - timedelta(days=WINDOW_DAYS - 1)
-    prev_to = recent_from - timedelta(days=1)
-    prev_from = prev_to - timedelta(days=WINDOW_DAYS - 1)
-    return prev_from, prev_to, recent_from, end
-
-
-def parse_stats(raw):
-    points = []
-    for item in raw.get("data", []):
-        try:
-            nd = item["outputs"]["ndmi"]["bands"]["B0"]["stats"]
-            nv = item["outputs"]["ndvi"]["bands"]["B0"]["stats"]
-        except KeyError:
-            continue
-        n = nd.get("sampleCount", 0) - nd.get("noDataCount", 0)
-        m, v = nd.get("mean"), nv.get("mean")
-        if n < MIN_PIXELS or not all(isinstance(x, (int, float)) and not math.isnan(x) for x in (m, v)):
-            continue
-        points.append({"date": item["interval"]["from"][:10], "ndmi": round(m, 4), "ndvi": round(v, 4), "pixels": int(n)})
-    if points:   # drop partly cloudy passes: far fewer clear pixels than the best pass would bias the farm mean
-        nmax = max(p["pixels"] for p in points)
-        points = [p for p in points if p["pixels"] >= 0.5 * nmax]
-    return points
-
-
-@app.get("/api/timeseries")
-def timeseries():
-    farm = farm_setup()
-    if not farm:
-        return jsonify(error="Draw your farm boundary first."), 400
-    end = end_date()
-    start = end - timedelta(days=TREND_DAYS)
-    payload = {
-        "input": {
-            "bounds": {"geometry": farm["geometry"], "properties": {"crs": "http://www.opengis.net/def/crs/EPSG/0/4326"}},
-            "data": [{"type": "sentinel-2-l2a", "dataFilter": {"maxCloudCoverage": 80}}],
-        },
-        "aggregation": {
-            "timeRange": {"from": f"{start}T00:00:00Z", "to": f"{end + timedelta(days=1)}T00:00:00Z"},
-            "aggregationInterval": {"of": "P1D"},
-            "evalscript": STATS_EVALSCRIPT,
-            "resx": 10 / (111320 * math.cos(math.radians(farm["mid_lat"]))),
-            "resy": 10 / 110540,
-        },
-        "calculations": {"default": {}},
-    }
-    try:
-        content, cache_state = fetch_cached(payload, "json", bool(request.args.get("refresh")), url=PROVIDER["stats"])
-        points = parse_stats(json.loads(content))
-    except Exception as e:
-        return jsonify(error=str(e)), 502
-    if not points:
-        return jsonify(error=f"No clear Sentinel-2 passes over vegetation in the last {TREND_DAYS} days."), 422
-
-    prev_from, prev_to, recent_from, recent_to = windows(end)
-
-    def mean_in(a, b):
-        v = [p["ndmi"] for p in points if a.isoformat() <= p["date"] <= b.isoformat()]
-        return (sum(v) / len(v), len(v)) if v else (None, 0)
-
-    recent, n_recent = mean_in(recent_from, recent_to)
-    prev, n_prev = mean_in(prev_from, prev_to)
-    return jsonify(
-        points=points,
-        summary={
-            "latest": points[-1]["ndmi"], "latest_date": points[-1]["date"],
-            "recent_mean": recent, "prev_mean": prev, "n_recent": n_recent, "n_prev": n_prev,
-            "change": (recent - prev) if recent is not None and prev is not None else None,
-        },
-        windows={"prev_from": str(prev_from), "prev_to": str(prev_to),
-                 "recent_from": str(recent_from), "recent_to": str(recent_to)},
-        veg_min=VEG_MIN, cache=cache_state,
-    )
-
-
-def load_triple(content):
-    arr = tifffile.imread(io.BytesIO(content)).astype("float32")
-    if arr.ndim == 3 and arr.shape[0] == 3 and arr.shape[2] != 3:
-        arr = np.moveaxis(arr, 0, -1)
-    if arr.ndim != 3 or arr.shape[2] < 3:
-        raise ValueError("Unexpected image format from Sentinel Hub.")
-    return arr
-
-
-def change_map(recent_content, prev_content, farm):
-    R, P = load_triple(recent_content), load_triple(prev_content)
-    if R.shape != P.shape:
-        raise ValueError("The two periods came back with different sizes. Try again.")
-    ok = ((R[..., 2] > 0.5) & (P[..., 2] > 0.5)
-          & (R[..., 1] >= VEG_MIN) & (P[..., 1] >= VEG_MIN))
-    n = int(ok.sum())
-    if n < MIN_PIXELS:
-        raise ValueError("Not enough clear vegetated pixels in both periods. Try a different end date.")
-
-    delta = R[..., 0] - P[..., 0]
-    drying = ok & (delta < -DRY_DROP)
-    pct = 100 * int(drying.sum()) / n
-    H, W = ok.shape
-    cell_ha = (farm["width_m"] / W) * (farm["height_m"] / H) / 10000
-
-    # Diverging colours: red = drier, white = unchanged, blue = wetter (full scale +/- 0.15 NDMI)
-    f = np.clip((delta + 0.15) / 0.30, 0, 1)[..., None]
-    lo, mid, hi = np.array([215, 48, 39]), np.array([255, 255, 255]), np.array([49, 130, 189])
-    rgb = np.where(f < 0.5, lo + (mid - lo) * (f / 0.5), mid + (hi - mid) * ((f - 0.5) / 0.5))
-    rgba = np.zeros((H, W, 4), np.uint8)
-    rgba[..., :3] = rgb.astype(np.uint8)
-    rgba[..., 3] = np.where(ok, 205, 0)
-    buf = io.BytesIO()
-    Image.fromarray(rgba, "RGBA").save(buf, "PNG")
-
-    # Farmer view: only the drying areas, in red (small gaps closed so patches look whole)
-    shape = np.ones((3, 3), bool)
-    show = ndimage.binary_closing(drying, structure=shape, iterations=1) & ok
-    frgba = np.zeros((H, W, 4), np.uint8)
-    frgba[show] = (214, 69, 51, 190)
-    fbuf = io.BytesIO()
-    Image.fromarray(frgba, "RGBA").save(fbuf, "PNG")
-
-    status = "Alert" if pct >= ALERT_PCT else "Watch" if pct >= WATCH_PCT else "OK"
-    return {
-        "image": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode(),
-        "farmer_image": "data:image/png;base64," + base64.b64encode(fbuf.getvalue()).decode(),
-        "status": status,
-        "pct_drying": pct,
-        "drying_ha": int(drying.sum()) * cell_ha,
-        "vegetated_ha": n * cell_ha,
-        "mean_change": float(delta[ok].mean()),
-        "mean_recent": float(R[..., 0][ok].mean()),
-        "mean_prev": float(P[..., 0][ok].mean()),
-        "pixels": n,
-        "thresholds": {"dry_drop": DRY_DROP, "watch_pct": WATCH_PCT, "alert_pct": ALERT_PCT, "veg_min": VEG_MIN},
-    }
-
-
-@app.get("/api/change")
-def change():
-    farm = farm_setup()
-    if not farm:
-        return jsonify(error="Draw your farm boundary first."), 400
-    end = end_date()
-    prev_from, prev_to, recent_from, recent_to = windows(end)
-
-    def payload_for(a, b):
-        return {
-            "input": {
-                "bounds": {"bbox": farm["bbox"], "geometry": farm["geometry"],
-                           "properties": {"crs": "http://www.opengis.net/def/crs/EPSG/0/4326"}},
-                "data": [{"type": "sentinel-2-l2a", "dataFilter": {
-                    "timeRange": {"from": f"{a}T00:00:00Z", "to": f"{b}T23:59:59Z"},
-                    "maxCloudCoverage": 30, "mosaickingOrder": "leastCC"}}],
-            },
-            "output": {"width": farm["width"], "height": farm["height"],
-                       "responses": [{"identifier": "default", "format": {"type": "image/tiff"}}]},
-            "evalscript": CHANGE_EVALSCRIPT,
-        }
-
-    force = bool(request.args.get("refresh"))
-    try:
-        recent, c1 = fetch_cached(payload_for(recent_from, recent_to), "tif", force)
-        prev, c2 = fetch_cached(payload_for(prev_from, prev_to), "tif", force)
-        result = change_map(recent, prev, farm)
-    except ValueError as e:
-        return jsonify(error=str(e)), 422
-    except Exception as e:
-        return jsonify(error=str(e)), 502
-    result.update(windows={"prev_from": str(prev_from), "prev_to": str(prev_to),
-                           "recent_from": str(recent_from), "recent_to": str(recent_to)},
-                  cache="HIT" if c1 == c2 == "HIT" else "MISS")
-    return jsonify(result)
-
-
-# ---------------- Farm water stress (the whole farm is one unit): plant response + water supply ----------------
+# ---------------- Farm settings and weather (the water stress method is being redefined; nothing is calculated here now) ----------------
 SETTINGS_FILE = os.path.join(HERE, "farm_settings.json")   # the farm's weekly irrigation, entered once
-KC = 0.95                        # date palm crop coefficient (starting value; adjust after local checks)
-IRRIG_EFF = 0.9                  # share of applied water that reaches the palms (drip / bubbler)
-BALANCE_DAYS = 14                # water balance period
-CUR_DAYS, GAP_DAYS = 10, 28      # NDMI: latest 10 days vs the same-length window 28 days earlier
-NDMI_DROP = 0.05                 # NDMI fell by at least this = "declining"
-DEFICIT_PCT = 15                 # supply short of demand by at least this % = "deficit"
-RAIN_MIN, RAIN_EFF = 5, 0.8      # daily rain under RAIN_MIN mm is ignored; above it 80% counts
-ET0_UP_PCT, HOT_C, HOT_DAYS = 15, 45, 3   # "urgent": ET0 up this % on the week before, or this many days at HOT_C or above
 
-# state -> colour, plain words, action. {mm} and {m3} are filled with the weekly shortfall.
-STATES = {
-    "normal": {"rank": 0, "color": "#2E7D4F", "title": "Looks fine",
-               "explain": "Plants and water supply both look normal.",
-               "action": "Keep your current irrigation schedule."},
-    "unknown": {"rank": 1, "color": "#8A948D", "title": "We need a bit more information"},
-    "early": {"rank": 2, "color": "#F5B63B", "title": "Needs a little more water",
-              "explain": "Plants look fine so far, but your farm is getting less water than palms are likely using.",
-              "action": "Add about {m3} m³ per hectare each week ({mm} mm), or check that every line delivered what you planned. Look again in a week."},
-    "investigate": {"rank": 3, "color": "#E8871E", "title": "Plants are drying, water looks enough",
-                    "explain": "The canopy is drying even though water supply looks sufficient on paper. The cause may not be water.",
-                    "action": "Walk the farm this week, starting with the weakest areas on the crop health map. Check emitters and valves, uneven delivery, salty or waterlogged soil, pests such as red palm weevil, and recent pruning or harvest work."},
-    "high": {"rank": 4, "color": "#B3261E", "title": "Plants are drying and water is short",
-             "explain": "Plants are drying and your farm is getting less water than it needs.",
-             "action": "Inspect first, within 2 days. Add about {m3} m³ per hectare each week ({mm} mm), check for faults, and irrigate at night or early morning."},
-}
+
+VEG_MIN = 0.2                    # Crop health zones: count only vegetated pixels (NDVI >= this) when asked, so bare sand and buildings are left out
 
 
 def read_settings():
@@ -797,128 +574,297 @@ def get_weather(lat, lon):
     return out
 
 
-def weather_summary(wx, end):
-    days = [(end - timedelta(days=i)).isoformat() for i in range(BALANCE_DAYS)]     # newest first
-    rows = [wx[d] for d in days if d in wx and wx[d]["et0"] is not None]
-    if len(rows) < 0.7 * BALANCE_DAYS:
-        raise ValueError("weather data is missing for these dates")
-    et0_sum = sum(r["et0"] for r in rows) / len(rows) * BALANCE_DAYS
-    rain_eff = sum(RAIN_EFF * (r["rain"] or 0) for r in rows if (r["rain"] or 0) >= RAIN_MIN)
-    week = [wx[d] for d in days[:7] if d in wx and wx[d]["et0"] is not None]
-    before = [wx[d] for d in days[7:] if d in wx and wx[d]["et0"] is not None]
-    now_et0 = sum(r["et0"] for r in week) / len(week) if week else None
-    prev_et0 = sum(r["et0"] for r in before) / len(before) if before else None
-    change = 100 * (now_et0 - prev_et0) / prev_et0 if now_et0 is not None and prev_et0 else None
-    hot = sum(1 for r in week if (r["tmax"] or 0) >= HOT_C)
-    return {"et0_sum": et0_sum, "rain_eff": rain_eff, "et0_recent": now_et0, "et0_prev": prev_et0,
-            "et0_change_pct": change, "hot_days": hot,
-            "urgent": bool((change is not None and change >= ET0_UP_PCT) or hot >= HOT_DAYS)}
+# ================= Water stress (simple version) =================
+# Plants: NDMI of the farm, median of the latest 21 days minus median of the 21 days before. A fall of 0.03 or more = drying.
+# Water: what the palms use (Kc x ET0 over 14 days) against rain that counts and the irrigation the farmer entered.
+# Answer: drying -> "drying"; else short on water -> "short"; else "ok". The map shows the pixels that are drying.
+MIN_PIXELS = 9
+CUR_DAYS, GAP_DAYS = 21, 21
+MIN_PASSES = 2                   # each window needs this many clear passes, otherwise "not enough photos"
+DROP = 0.03                      # NDMI fall that counts as drying
+KC = 0.95                        # date palm crop coefficient
+IRRIG_EFF = 0.9                  # share of applied water that reaches the palms
+BALANCE_DAYS = 14
+DEFICIT_PCT = 15                 # supply this % or more below need = short
+EXCESS_PCT = 30                  # supply this % or more above need = more than needed (some surplus is normal: it flushes salt)
+RAIN_MIN, RAIN_EFF = 5, 0.8      # daily rain under 5 mm is ignored; above it 80% counts
+
+# Statistical API: farm mean NDMI and NDVI per day, clouds/shadow/snow (SCL 3, 8, 9, 10, 11) and non-vegetated pixels excluded.
+STATS_EVALSCRIPT = """//VERSION=3
+function setup() {
+  return {
+    input: [{ bands: ["B04", "B08", "B11", "SCL", "dataMask"] }],
+    output: [{ id: "ndmi", bands: 1, sampleType: "FLOAT32" },
+             { id: "ndvi", bands: 1, sampleType: "FLOAT32" },
+             { id: "dataMask", bands: 1 }]
+  };
+}
+function evaluatePixel(s) {
+  const bad = [3, 8, 9, 10, 11].indexOf(s.SCL) >= 0;
+  const ndvi = (s.B08 - s.B04) / (s.B08 + s.B04);
+  const ndmi = (s.B08 - s.B11) / (s.B08 + s.B11);
+  const ok = s.dataMask === 1 && !bad && isFinite(ndvi) && isFinite(ndmi) && ndvi >= __VEG__;
+  return { ndmi: [ndmi], ndvi: [ndvi], dataMask: [ok ? 1 : 0] };
+}
+""".replace("__VEG__", str(VEG_MIN))
+
+# Process API: one image per period with [NDMI, NDVI, valid]
+CHANGE_EVALSCRIPT = """//VERSION=3
+function setup() {
+  return { input: ["B04", "B08", "B11", "SCL", "dataMask"], output: { bands: 3, sampleType: "FLOAT32" } };
+}
+function evaluatePixel(s) {
+  const bad = [3, 8, 9, 10, 11].indexOf(s.SCL) >= 0;
+  const ndvi = (s.B08 - s.B04) / (s.B08 + s.B04);
+  const ndmi = (s.B08 - s.B11) / (s.B08 + s.B11);
+  const ok = s.dataMask === 1 && !bad && isFinite(ndvi) && isFinite(ndmi);
+  return [ok ? ndmi : 0, ok ? ndvi : 0, ok ? 1 : 0];
+}
+"""
 
 
-def farm_ndmi(geometry, mid_lat, end, force):
-    """Mean NDMI of the farm: latest CUR_DAYS vs the same-length window GAP_DAYS earlier."""
-    start = end - timedelta(days=GAP_DAYS + CUR_DAYS - 1)
+def farm_setup():
+    """Boundary geometry plus the image size used by the Process API (about 10 m per pixel)."""
+    features = read_boundary().get("features", [])
+    if not features:
+        return None
+    geometry = features[0]["geometry"]
+    coords = geometry["coordinates"][0]
+    lons, lats = [c[0] for c in coords], [c[1] for c in coords]
+    west, east, south, north = min(lons), max(lons), min(lats), max(lats)
+    mid_lat = (north + south) / 2
+    width_m = (east - west) * 111320 * math.cos(math.radians(mid_lat))
+    height_m = (north - south) * 110540
+    scale = min(1.0, 2500 / max(width_m / 10, height_m / 10, 1))
+    return {
+        "geometry": geometry, "bbox": [west, south, east, north], "mid_lat": mid_lat,
+        "width_m": width_m, "height_m": height_m,
+        "width": max(1, int(width_m / 10 * scale)), "height": max(1, int(height_m / 10 * scale)),
+    }
+
+
+def end_date():
+    try:
+        return date.fromisoformat(request.args.get("to", ""))
+    except ValueError:
+        return date.today()
+
+
+def end_date():
+    try:
+        return date.fromisoformat(request.args.get("to", ""))
+    except ValueError:
+        return date.today()
+
+
+def parse_stats(raw):
+    points = []
+    for item in raw.get("data", []):
+        try:
+            nd = item["outputs"]["ndmi"]["bands"]["B0"]["stats"]
+            nv = item["outputs"]["ndvi"]["bands"]["B0"]["stats"]
+        except KeyError:
+            continue
+        n = nd.get("sampleCount", 0) - nd.get("noDataCount", 0)
+        m, v = nd.get("mean"), nv.get("mean")
+        if n < MIN_PIXELS or not all(isinstance(x, (int, float)) and not math.isnan(x) for x in (m, v)):
+            continue
+        points.append({"date": item["interval"]["from"][:10], "ndmi": round(m, 4), "ndvi": round(v, 4), "pixels": int(n)})
+    if points:   # drop partly cloudy passes: far fewer clear pixels than the best pass would bias the farm mean
+        nmax = max(p["pixels"] for p in points)
+        points = [p for p in points if p["pixels"] >= 0.5 * nmax]
+    return points
+
+
+def load_triple(content):
+    arr = tifffile.imread(io.BytesIO(content)).astype("float32")
+    if arr.ndim == 3 and arr.shape[0] == 3 and arr.shape[2] != 3:
+        arr = np.moveaxis(arr, 0, -1)
+    if arr.ndim != 3 or arr.shape[2] < 3:
+        raise ValueError("Unexpected image format from Sentinel Hub.")
+    return arr
+
+
+def window_stats(points, a, b):
+    v = sorted(p["ndmi"] for p in points if a <= p["date"] <= b)
+    return (float(np.median(v)) if v else None), len(v)
+
+
+def plant_response(geometry, mid_lat, end, force):
+    """Latest 21 days vs the 21 days before (medians of clear passes)."""
+    cur_from, prev_to = end - timedelta(days=CUR_DAYS - 1), end - timedelta(days=GAP_DAYS)
+    prev_from = prev_to - timedelta(days=CUR_DAYS - 1)
     payload = {
         "input": {"bounds": {"geometry": geometry, "properties": {"crs": "http://www.opengis.net/def/crs/EPSG/0/4326"}},
                   "data": [{"type": "sentinel-2-l2a", "dataFilter": {"maxCloudCoverage": 80}}]},
-        "aggregation": {"timeRange": {"from": f"{start}T00:00:00Z", "to": f"{end + timedelta(days=1)}T00:00:00Z"},
+        "aggregation": {"timeRange": {"from": f"{prev_from}T00:00:00Z", "to": f"{end + timedelta(days=1)}T00:00:00Z"},
                         "aggregationInterval": {"of": "P1D"}, "evalscript": STATS_EVALSCRIPT,
                         "resx": 10 / (111320 * math.cos(math.radians(mid_lat))), "resy": 10 / 110540},
         "calculations": {"default": {}},
     }
     content, _ = fetch_cached(payload, "json", force, url=PROVIDER["stats"])
-    points = parse_stats(json.loads(content))
-    cur_from, prev_to = (end - timedelta(days=CUR_DAYS - 1)).isoformat(), (end - timedelta(days=GAP_DAYS)).isoformat()
-
-    def mean(a, b):
-        v = [p["ndmi"] for p in points if a <= p["date"] <= b]
-        return (sum(v) / len(v) if v else None), len(v)
-
-    cur, n_cur = mean(cur_from, end.isoformat())
-    prev, n_prev = mean(start.isoformat(), prev_to)
-    change = cur - prev if cur is not None and prev is not None else None
+    points = sorted(parse_stats(json.loads(content)), key=lambda p: p["date"])
+    cur, n_cur = window_stats(points, cur_from.isoformat(), end.isoformat())
+    prev, n_prev = window_stats(points, prev_from.isoformat(), prev_to.isoformat())
+    enough = n_cur >= MIN_PASSES and n_prev >= MIN_PASSES
+    change = (cur - prev) if enough else None
     return {"current": cur, "previous": prev, "change": change, "n_current": n_cur, "n_previous": n_prev,
-            "declining": (change <= -NDMI_DROP) if change is not None else None}
+            "enough": enough, "min_passes": MIN_PASSES, "threshold": -DROP,
+            "declining": (change <= -DROP) if change is not None else None,
+            "windows": {"current_from": str(cur_from), "current_to": str(end), "previous_from": str(prev_from), "previous_to": str(prev_to)}}
 
 
-def farm_result(feature, end, wx, force):
-    props = feature.get("properties") or {}
-    geometry = feature["geometry"]
-    ring = geometry["coordinates"][0]
-    area_m2 = ring_area_m2(ring)
-    mid_lat = sum(c[1] for c in ring) / len(ring)
-    irr_week = irrigation_mm_week(props, area_m2)
+def water_balance(wx_days, end, irr_week_mm):
+    """Need vs supply over BALANCE_DAYS. Returns None when the farmer has not entered irrigation."""
+    days = [(end - timedelta(days=i)).isoformat() for i in range(BALANCE_DAYS)]
+    rows = [wx_days[d] for d in days if d in wx_days and wx_days[d]["et0"] is not None]
+    if len(rows) < 0.7 * BALANCE_DAYS:
+        raise ValueError("weather data is missing for these dates")
+    et0 = sum(r["et0"] for r in rows) / len(rows) * BALANCE_DAYS
+    rain = sum(RAIN_EFF * (r["rain"] or 0) for r in rows if (r["rain"] or 0) >= RAIN_MIN)
+    need = KC * et0
+    out = {"days": BALANCE_DAYS, "et0_mm": et0, "kc": KC, "need_mm": need, "rain_counted_mm": rain, "irrigation_entered": irr_week_mm is not None}
+    if irr_week_mm is None:
+        return out
+    given = irr_week_mm * BALANCE_DAYS / 7 * IRRIG_EFF
+    deficit = need - rain - given
+    pct = 100 * deficit / need if need > 0 else 0
+    short_week = max(0.0, deficit) / BALANCE_DAYS * 7
+    out.update(irrigation_week_mm=irr_week_mm, irrigation_applied_mm=irr_week_mm * BALANCE_DAYS / 7, efficiency=IRRIG_EFF,
+               given_mm=given, deficit_mm=deficit, deficit_pct=pct, short=pct >= DEFICIT_PCT,
+               add_mm_week=max(5, int(round(short_week / 5.0)) * 5))
+    surplus = -deficit                                  # supply minus need (negative deficit)
+    excess_pct = 100 * surplus / need if need > 0 else 0
+    cut_week = max(0.0, surplus) / BALANCE_DAYS * 7 / IRRIG_EFF    # applied water to remove (only IRRIG_EFF of it reaches the palms)
+    out.update(surplus_mm=surplus, excess_pct=excess_pct, excess=excess_pct >= EXCESS_PCT,
+               cut_mm_week=min(irr_week_mm, max(5, int(round(cut_week / 5.0)) * 5)))
+    return out
 
-    plants, error = {"current": None, "previous": None, "change": None, "declining": None, "n_current": 0, "n_previous": 0}, None
-    try:
-        plants = farm_ndmi(geometry, mid_lat, end, force)
-    except Exception as e:
-        error = str(e)
 
-    water = None
-    if irr_week is not None:
-        etc = KC * wx["et0_sum"]
-        irr = irr_week * BALANCE_DAYS / 7 * IRRIG_EFF
-        deficit = etc - wx["rain_eff"] - irr
-        pct = 100 * deficit / etc if etc > 0 else 0
-        week_mm = max(0.0, deficit) / BALANCE_DAYS * 7
-        water = {"etc_mm": etc, "rain_eff_mm": wx["rain_eff"], "irrigation_eff_mm": irr, "deficit_mm": deficit,
-                 "deficit_pct": pct, "deficit": pct >= DEFICIT_PCT,
-                 "shortfall_mm_week": week_mm, "shortfall_m3_ha_week": week_mm * 10}
+def drying_map(recent_content, prev_content, farm):
+    """Only the pixels whose NDMI fell by DROP or more (smoothed into patches); everything else is left clear."""
+    R, P = load_triple(recent_content), load_triple(prev_content)
+    if R.shape != P.shape:
+        raise ValueError("The two periods came back with different sizes. Try again.")
+    ok = (R[..., 2] > 0.5) & (P[..., 2] > 0.5) & (R[..., 1] >= VEG_MIN) & (P[..., 1] >= VEG_MIN)
+    n = int(ok.sum())
+    if n < MIN_PIXELS:
+        raise ValueError("Not enough clear satellite pixels over your palms in both periods.")
+    delta = R[..., 0] - P[..., 0]
+    wb = ndimage.gaussian_filter(ok.astype("float32"), 1.0)
+    sm = ndimage.gaussian_filter(np.where(ok, delta, 0).astype("float32"), 1.0) / np.maximum(wb, 1e-6)
+    shown = ndimage.binary_closing(ok, structure=np.ones((3, 3), bool), iterations=1) & (wb > 0.3)
+    H, W = ok.shape
+    up = max(1, min(4, 2000 // max(H, W)))
+    sm_u = ndimage.zoom(sm, up, order=1)
+    shown_u = ndimage.zoom(shown.astype(np.uint8), up, order=0).astype(bool)
+    dry = shown_u & (sm_u <= -DROP)
+    cell_ha = (farm["width_m"] / (W * up)) * (farm["height_m"] / (H * up)) / 10000
+    rgba = np.zeros((H * up, W * up, 4), np.uint8)
+    rgba[dry] = (140, 81, 10, 205)
+    buf = io.BytesIO()
+    Image.fromarray(rgba, "RGBA").save(buf, "PNG")
+    total = max(int(shown_u.sum()), 1)
+    return {"image": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode(),
+            "drying_ha": int(dry.sum()) * cell_ha, "drying_pct": 100 * int(dry.sum()) / total, "pixels": n}
 
-    declining = plants["declining"]
-    has_plants, has_water = declining is not None, water is not None
-    if has_plants and has_water:
-        state = "high" if declining and water["deficit"] else "investigate" if declining else "early" if water["deficit"] else "normal"
-    else:
-        state = "unknown"
-    meta = STATES[state]
-    if state == "unknown":
-        if not has_plants and not has_water:
-            explain = "We have no clear satellite photo of your farm yet, and no irrigation entered."
-            action = "Enter the water your farm gets each week. We will check again with the next clear photo."
-        elif has_plants:
-            explain = ("Plants look like they are drying" if declining else "Plants look stable") + ", but we do not know how much water your farm gets."
-            action = "Enter the water your farm gets each week to complete the check."
-        else:
-            explain = ("No clear satellite photo of your farm in the last weeks, so we cannot see how the plants are doing. "
-                       f"Water supply looks {'short' if water['deficit'] else 'sufficient'} on paper.")
-            action = "We will check again with the next clear photo."
-    else:
-        mm = max(5, int(round(water["shortfall_mm_week"] / 5.0)) * 5)       # round to something easy to apply
-        fmt = {"mm": mm, "m3": mm * 10}
-        explain, action = meta["explain"], meta["action"].format(**fmt)
-    urgent = wx["urgent"] and bool(water and water["deficit"])
-    if urgent:
-        explain += " Hot, dry weather is raising water demand, so act sooner."
-    return {
-        "id": props.get("id"), "name": props.get("name") or "Block", "area_ha": area_m2 / 10000,
-        "state": state, "color": meta["color"], "title": meta["title"], "explanation": explain, "action": action,
-        "urgent": urgent, "score": meta["rank"] + (1 if urgent else 0),
-        "plants": plants, "water": water, "irrigation_mm_week": irr_week, "error": error,
-    }
+
+ANSWERS = {
+    "ok": ("Water looks enough", "#2E7D4F", "Plants look stable and your farm gets about what the palms use.", "Keep your current irrigation."),
+    "short": ("Water may be short", "#F5B63B", "Plants look fine so far, but your farm gets less water than the palms are likely using.",
+              "Add about {mm} mm per week ({m3} m³ per hectare), or check that every line delivers what you planned."),
+    "excess": ("Water may be more than needed", "#3B82C4", "Plants look stable, but your farm gets more water than the palms are likely using, based on the water you entered.",
+               "You could reduce by about {mm} mm per week ({m3} m³ per hectare). Keep a little extra if you flush salt from the soil."),
+    "drying": ("Palms are drying", "#B3261E", "The plants are drying compared with the 3 weeks before. The brown areas on the map show where.", ""),
+    "unknown": ("We need more information", "#8A948D", "", ""),
+}
 
 
 @app.get("/api/waterstress")
 def waterstress():
-    features = read_boundary().get("features", [])
-    if not features:
+    farm = farm_setup()
+    if not farm:
         return jsonify(error="Draw your farm boundary first."), 400
-    geometry = features[0]["geometry"]
-    ring = geometry["coordinates"][0]
-    lat, lon = sum(c[1] for c in ring) / len(ring), sum(c[0] for c in ring) / len(ring)
     end, force = end_date(), bool(request.args.get("refresh"))
+    ring = farm["geometry"]["coordinates"][0]
+    lat, lon = sum(c[1] for c in ring) / len(ring), sum(c[0] for c in ring) / len(ring)
+    area_m2 = ring_area_m2(ring)
+    irr_week = irrigation_mm_week(read_settings(), area_m2)
+
+    plants, plants_error, water, water_error = None, None, None, None
     try:
-        wx = weather_summary(get_weather(lat, lon), end)
+        plants = plant_response(farm["geometry"], farm["mid_lat"], end, force)
     except Exception as e:
-        return jsonify(error=f"Could not get weather data: {e}"), 502
-    farm = {"geometry": geometry, "properties": {"name": "My farm", **read_settings()}}
-    return jsonify(
-        result=farm_result(farm, end, wx, force), weather=wx, as_of=str(end),
-        settings={"kc": KC, "irrigation_efficiency": IRRIG_EFF, "balance_days": BALANCE_DAYS, "ndmi_drop": NDMI_DROP,
-                  "deficit_pct": DEFICIT_PCT, "current_days": CUR_DAYS, "gap_days": GAP_DAYS},
-    )
+        plants_error = str(e)
+    try:
+        water = water_balance(get_weather(lat, lon), end, irr_week)
+    except Exception as e:
+        water_error = f"Could not get weather data: {e}"
+
+    declining = plants["declining"] if plants else None
+    short = water.get("short") if water else None
+    has_irr = bool(water and water["irrigation_entered"])
+    if declining:
+        state = "drying"
+    elif declining is None:
+        state = "unknown"
+    elif not has_irr:
+        state = "unknown"
+    else:
+        state = "short" if short else "excess" if water.get("excess") else "ok"
+    title, color, explain, action = ANSWERS[state]
+    if state == "unknown":
+        if declining is None:
+            explain = "There are not enough clear satellite photos of your farm in the last weeks to see how the plants are doing."
+            action = "We will check again with the next clear photos."
+        else:
+            explain = "Plants look stable, but we do not know how much water your farm gets."
+            action = "Enter the water your farm gets each week to finish the check."
+    elif state == "drying":
+        if not has_irr:
+            action = "Inspect the brown areas first. Enter the water your farm gets each week to see if supply is short."
+        elif short:
+            explain += " Your farm also gets less water than the palms are likely using."
+            action = f"Inspect the brown areas first, within 2 days. Add about {water['add_mm_week']} mm per week ({water['add_mm_week'] * 10} m³ per hectare)."
+        else:
+            explain += (" Your farm also gets more water than the palms are likely using, so look for waterlogging, salt or root problems."
+                        if water.get("excess") else " Water supply looks enough on paper, so the cause may not be water.")
+            action = "Walk the brown areas this week. Check emitters and valves, uneven delivery, salty or waterlogged soil, pests such as red palm weevil, and recent pruning."
+    elif state == "short":
+        action = action.format(mm=water["add_mm_week"], m3=water["add_mm_week"] * 10)
+    elif state == "excess":
+        action = action.format(mm=water["cut_mm_week"], m3=water["cut_mm_week"] * 10)
+
+    map_, map_error = None, None
+    if declining:
+        cur_from = end - timedelta(days=CUR_DAYS - 1)
+        prev_to = end - timedelta(days=GAP_DAYS)
+        prev_from = prev_to - timedelta(days=CUR_DAYS - 1)
+
+        def payload_for(a, b):
+            return {"input": {"bounds": {"bbox": farm["bbox"], "geometry": farm["geometry"],
+                                         "properties": {"crs": "http://www.opengis.net/def/crs/EPSG/0/4326"}},
+                              "data": [{"type": "sentinel-2-l2a", "dataFilter": {
+                                  "timeRange": {"from": f"{a}T00:00:00Z", "to": f"{b}T23:59:59Z"},
+                                  "maxCloudCoverage": 30, "mosaickingOrder": "leastCC"}}]},
+                    "output": {"width": farm["width"], "height": farm["height"],
+                               "responses": [{"identifier": "default", "format": {"type": "image/tiff"}}]},
+                    "evalscript": CHANGE_EVALSCRIPT}
+        try:
+            recent, _ = fetch_cached(payload_for(cur_from, end), "tif", force)
+            prev, _ = fetch_cached(payload_for(prev_from, prev_to), "tif", force)
+            map_ = drying_map(recent, prev, farm)
+        except Exception as e:
+            map_error = str(e)
+
+    return jsonify(state=state, title=title, color=color, explanation=explain, action=action, area_ha=area_m2 / 10000,
+                   plants=plants, plants_error=plants_error, water=water, water_error=water_error,
+                   map=map_, map_error=map_error, as_of=str(end),
+                   settings={"drop": DROP, "kc": KC, "irrigation_efficiency": IRRIG_EFF, "balance_days": BALANCE_DAYS,
+                             "deficit_pct": DEFICIT_PCT, "excess_pct": EXCESS_PCT, "rain_min": RAIN_MIN, "rain_eff": RAIN_EFF,
+                             "current_days": CUR_DAYS, "gap_days": GAP_DAYS, "min_passes": MIN_PASSES, "veg_min": VEG_MIN})
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    # Debug mode is only safe when nobody else can reach the app.
+    app.run(debug=not APP_PASSWORD, port=5000)
