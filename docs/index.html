@@ -239,18 +239,19 @@ footer .wrap { display: grid; gap: 6px; }
       <div>
         <div class="tablewrap">
           <table class="m">
-            <tr><th></th><th>Water is short</th><th>Water is about right</th><th>Water is more than needed</th></tr>
-            <tr><th>Palms are drying</th>
-              <td class="hit"><b>Palms are drying</b><span>Inspect first and add water</span></td>
-              <td><b>Palms are drying</b><span>Look for other causes</span></td>
-              <td><b>Palms are drying</b><span>Check drainage and salt</span></td></tr>
-            <tr><th>Palms are stable</th>
-              <td><b>Water may be short</b><span>Early warning</span></td>
-              <td><b>Water looks enough</b><span>Keep going</span></td>
-              <td><b>Water may be more than needed</b><span>You could reduce</span></td></tr>
+            <tr><th rowspan="2">Plant response</th><th colspan="3">Water balance B = (R + I) ÷ ETc</th></tr>
+            <tr><th>Deficit<small>B ≤ 0.85</small></th><th>Balanced<small>0.85 &lt; B &lt; 1.30</small></th><th>Surplus<small>B ≥ 1.30</small></th></tr>
+            <tr><th>Declining<small>ΔNDMI ≤ −0.03</small></th>
+              <td class="hit"><b>Palms are drying</b><span>stress likely: inspect, add water</span></td>
+              <td><b>Palms are drying</b><span>non-water cause likely</span></td>
+              <td><b>Palms are drying</b><span>check drainage, salinity, roots</span></td></tr>
+            <tr><th>Stable<small>ΔNDMI &gt; −0.03</small></th>
+              <td><b>Water may be short</b><span>early warning</span></td>
+              <td><b>Water looks enough</b><span>normal</span></td>
+              <td><b>Water may be more than needed</b><span>possible over-irrigation</span></td></tr>
           </table>
         </div>
-        <p class="m-cap">Example: the highlighted square is what a farmer sees when the palms are drying and the water is short.</p>
+        <p class="m-cap">R = rain that counts, I = irrigation × efficiency (what reaches the roots), ETc = Kc × ET₀. B is the share of the palms’ water need that was received. In the app, the highlighted cell is the rule that matched your farm. Here it shows an example: palms drying, water in deficit.</p>
       </div>
     </div>
   </div>
