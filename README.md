@@ -1,112 +1,86 @@
 # Bustan
- 
-**Know how your date palms are doing, in plain words.**
- 
-Draw your farm on a satellite map. Bustan then reads public satellite photos and weather data and tells you two things: where your canopy is dense or sparse, and whether your palms are getting the water they need.
- 
-Made for date palm farms in Liwa, Abu Dhabi.
- 
+
+**How much water each block of your date palms needs, from satellite photos and weather.**
+
+Draw your farm on the map, or try one of three example farms. Bustan then:
+- counts your palms on a high-resolution satellite photo;
+- measures how much ground their crowns cover;
+- splits the farm into irrigation blocks of about half a hectare;
+- tells you how many **litres per palm a day** each block needs this week.
+
+It also works out a yearly plan, month by month, and the water you could save.
+
+The method comes from field measurements on date palm farms in the UAE: Al-Muaini et al. (2019), *Agricultural Water Management* 223.
+
+- **Judges:** start with [JUDGES.md](JUDGES.md). It has the video, the data flow, what is new and what is real.
+- **Landing page:** https://x110.github.io/bustan/
+- **Video:** [docs/media/bustan-demo.mp4](docs/media/bustan-demo.mp4)
+
 ---
- 
-## What you get
- 
-### 1. Your farm on the map
-Search for your farm, draw its outline (or try the example farm), and see it on a labelled satellite view. Click anywhere on the map to get its coordinates.
- 
-The **My farm** tab shows the size of your farm, the length of its edge, its centre point and the water you give. If the outline is not right, you can draw it again from there.
- 
-### 2. Canopy density
-The **Canopy density** tab splits your farm into three groups, compared with the rest of your own farm:
- 
-| Group | What it means |
-| --- | --- |
-| **Dense** | The thickest canopy on your farm |
-| **Medium** | Close to your farm's average |
-| **Sparse** | Open ground between palms: wider spacing, young palms, pruning or bare patches |
- 
-It is a map, not a score. A sparse area is not automatically a problem.
- 
-### 3. Water stress
-Enter the water your farm gets in a normal week (mm per week, or m³ per week). The **Water stress** tab gives one answer:
- 
-| Answer | What it means |
-| --- | --- |
-| **Water looks enough** | Palms look stable and your farm gets about what they use |
-| **Water may be short** | Palms look fine so far, but your farm gets less water than they are likely using |
-| **Water may be more than needed** | Palms look stable, but your farm gets more water than they are likely using |
-| **Palms are drying** | The canopy has dried compared with the 3 weeks before. The brown areas on the map show where |
-| **We need more information** | Not enough clear satellite photos yet, or no irrigation entered |
- 
-Each answer comes with a short line on what to do. Change the irrigation value and the answer updates.
- 
-### 4. Explain results
-Tap **Explain results** to see exactly how your answer was worked out, step by step:
- 
-1. **Are the palms drying?** The satellite measures how much water is in the leaves. For each 3-week period it takes the median of the clear photos and compares the latest period with the one before. A fall of 0.03 or more counts as drying.
-2. **What the palms need.** ET₀ is how much water the weather would remove from a reference surface through evaporation and plant transpiration. A date palm uses about 95% of it (crop coefficient Kc = 0.95).
-3. **What they received.** Your irrigation (about 90% reaches the roots) plus rain that counts, over the last 14 days.
-4. **Your result.** A matrix of plant response against water balance, with your current cell highlighted.
- 
-You can also switch on the satellite layers behind the answer (NDVI, SAVI and NDMI).
- 
+
+## The four tabs
+
+| Tab | What you see |
+|---|---|
+| **My farm** | Size, palms, how much ground the crowns cover, water per palm this week, expected saving a year |
+| **Irrigation** | The farm in blocks of about 0.5 ha along the palm rows, each with its own litres per palm a day. Tap a block for its details. A block is flagged **check on the ground** when Sentinel-2 shows its canopy fell compared with the same months of the last 3 years |
+| **Canopy cover** | One map layer at a time: palm crowns, counted palms, canopy cover from the photo (with dense areas that might benefit from pruning), canopy cover from Sentinel-2. Tap the map for the cover at a point |
+| **Yearly plan (expected)** | Water month by month with last year's weather by four methods: the same amount all year, the full-canopy formula, your canopy, and Sentinel-2. Shows the expected saving |
+
+## How the water is worked out
+
+For each block:
+
+1. **Crown cover:** the share of ground under palm crowns on the 0.5 m photo.
+2. **Shade (FGC):** crown cover × 0.875, because about 12.5% of light passes through the fronds.
+3. **Light the palms catch (LI):** 0.82 × FGC − 0.09.
+4. **Crop coefficient (Kc):** 0.95 × LI.
+5. **Irrigation:** 1.5 × (Kc × ET₀ − rain that counts), where ET₀ comes from the weather of the last 14 days. The extra 50% is a 25% safety margin plus 25% to flush salt.
+
+Sentinel-2 canopy cover is shown as an alternative: it is free and updated every few days. Its NDVI-to-canopy line was fitted to our photo measurements, so it **needs calibration on the ground** before it can replace the photo.
+
 ---
- 
-## Quick start
- 
-You need Python 3.9 or newer and an account with Copernicus Data Space (or Sentinel Hub) to reach the public Sentinel-2 imagery.
- 
-1. Install the requirements:
- 
-   ```
-   pip install -r requirements.txt
-   ```
- 
-2. Create a file named `.env` next to `server.py`:
- 
-   ```
-   SH_CLIENT_ID=your-client-id
-   SH_CLIENT_SECRET="your-client-secret"
-   SH_PROVIDER=cdse          # or sentinelhub
-   ```
- 
-   Keep this file private. Never share it or upload it.
- 
-3. Start the app:
- 
-   ```
-   python server.py
-   ```
- 
-4. Open <http://localhost:5000>, search for your farm and draw its outline.
- 
-Your outline and irrigation value are saved next to the app (`farm.geojson` and `farm_settings.json`). Downloaded satellite images are kept in the `cache` folder, which is safe to delete.
- 
----
- 
-## Where the data comes from
- 
-- **Satellite photos:** Sentinel-2, the public European satellite programme, through Copernicus Data Space or Sentinel Hub.
-- **Weather:** Open-Meteo (ET₀, rain and temperature for your farm's location).
-- **Crop coefficient:** the FAO-56 reference value for mature date palms.
- 
----
- 
-## Good to know
- 
-- **Starting values, not measurements.** Kc (0.95), irrigation efficiency (90%), the drying threshold (0.03), and the short and more-than-needed limits (15% below and 30% above need) are fixed starting values. They sit at the top of the water stress section in `server.py` if you want to change them.
-- **Clouds matter.** Each 3-week period needs at least 2 clear satellite photos. Without them the app says it needs more information instead of guessing.
-- **Rain only counts on days with 5 mm or more.** On those days, 80% of it counts. Light showers are treated as evaporating before they reach the roots.
-- **The weather comes from a model, not a rain gauge.** Storms can be patchy, so your farm's rain may differ from the news.
-- **The answer is a guide.** It helps you decide where to look and when to check your irrigation. It does not replace walking the farm.
-- **One farm, one user.** The app treats your farm as a single unit with the same crop, has no login, and is meant to run on your own computer.
- 
----
- 
+
+## Run it
+
+You need Python 3.12 or newer, and Sentinel Hub or Copernicus Data Space keys for Sentinel-2. The photo and the weather need no keys.
+
+```bash
+cd app
+pip install -r requirements.txt
+```
+
+Create `app/.env` and keep it private:
+
+```
+SH_PROVIDER=cdse          # or sentinelhub
+SH_CLIENT_ID=your-client-id
+SH_CLIENT_SECRET=your-client-secret
+BUSTAN_PASSWORD=          # optional: ask for a password before anything loads
+```
+
+Then run `python server.py` and open <http://localhost:5000>.
+
+To see the numbers for the three example farms without a browser, run `cd demo && python run_examples.py`.
+
+### Host it
+
+[render.yaml](render.yaml) deploys the app on Render. In Render, choose **New → Blueprint** and pick this repository, then fill in the secrets. The app runs under gunicorn on a 2 GB instance, with a small disk for the visit log.
+
+### Good to know
+
+- **Each visitor's farm stays in their own browser.** It is sent with a random id, so people using the app at the same time never overwrite each other. Opened without an id (local use), the server uses `app/farm.geojson`.
+- **The app keeps a visit log** in `app/logs/events.jsonl`: the farm chosen, tabs opened and results shown, with no names or IP addresses. The welcome card says so. Set `BUSTAN_LOG_TOKEN` to download it from `/api/log?token=...`.
+- **Downloaded imagery and weather are cached** in `app/cache/`, which is safe to delete.
+- **Farms up to about 150 ha** can be measured.
+- **The answer is a guide.** The coefficients come from the paper, not from your farm, and the photo date is not published by Esri. It does not replace walking the farm.
+
 ## What's inside
- 
-| File | What it does |
-| --- | --- |
-| `server.py` | The small Flask server: saves your outline and irrigation, fetches satellite and weather data, and works out the answer |
-| `index.html` | The whole page: the map, the farmer view and Explain results |
-| `requirements.txt` | The Python packages to install |
- 
+
+| Path | What it does |
+|---|---|
+| `app/server.py` | Flask server: farm storage, imagery and weather, palm counting, the water method, the visit log |
+| `app/index.html` | The whole page: map and the four tabs |
+| `render.yaml` | Hosting on Render |
+| `demo/` | Example farms, the analysis behind the method, `run_examples.py`, the video recording scripts |
+| `docs/` | The landing page (GitHub Pages) |
