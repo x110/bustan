@@ -59,7 +59,6 @@
     .big-num { font-size: 28px; font-weight: 700; line-height: 34px; }
     .blk-lbl { color: #08306b; font: 700 11px/14px system-ui, sans-serif; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; white-space: nowrap; text-align: center; pointer-events: none; }
     .lowzoom .blk-lbl { font-size: 10px; }
-    .blk-lbl.chk { color: #8a4500; }
     .wramp { height: 10px; border-radius: 2px; background: linear-gradient(90deg, #deebf7, #08519c); margin-top: 5px; }
     details.more { margin-top: 10px; border-top: 1px solid #ECEAE3; padding-top: 8px; }
     details.more summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #2b4a36; }
@@ -184,9 +183,9 @@
         <div class="f-actions">
           <button id="fDraw" type="button" class="primary">Draw my farm</button>
           <span class="sm" id="fExampleLabel" style="align-self:center">Or try an example:</span>
-          <button type="button" class="ex-btn" data-example="0">Example 1 · Saih Al Khair, 2 ha</button>
-          <button type="button" class="ex-btn" data-example="1">Example 2 · Al Thrwania, 1.9 ha</button>
-          <button type="button" class="ex-btn" data-example="2">Example 3 · Liwa, 22 ha</button>
+          <button type="button" class="ex-btn" data-example="0">Example 1 · Al Thrwania, 1.9 ha</button>
+          <button type="button" class="ex-btn" data-example="1">Example 2 · Al Mezair’a, 3.0 ha</button>
+          <button type="button" class="ex-btn" data-example="2">Example 3 · Saih Al Khair, 2 ha</button>
           <button id="fDrawCancel" type="button" hidden>Cancel</button>
           <button id="fKeep" type="button" class="textbtn" hidden>Keep my current farm</button>
         </div>
@@ -215,6 +214,7 @@
           <div class="b-tag">Canopy cover</div><div class="b-title">Counting your palms…</div><div class="b-sub">This takes a few seconds.</div>
         </div>
         <div class="f-card" id="hZones" hidden></div>
+        <div class="f-card" id="hPrune" hidden></div>
         <div class="f-card" id="hOpacityCard" hidden>
           <label class="f-label" for="hOpacity">Layer strength</label>
           <input id="hOpacity" type="range" min="0" max="1" step="0.05" value="0.85" style="width:100%" aria-label="How strongly the layers cover the photo">
@@ -640,6 +640,7 @@
 
     const big = (n) => Number(n).toLocaleString('en-GB');
     // water in litres everywhere: litres(m³) → "49,000 L"; litresBig(m³) → "50.1 million litres"
+    const KC_FULL = 0.95, LI_A = 0.82, LI_B = -0.09;   // Kc = 0.95 × LI, LI = 0.82 × shade − 0.09 (Al-Muaini et al. 2019; same as server.py)
     const FROND_GAP = 0.125;   // light through a crown (Al-Muaini et al. 2019): shade = crown cover × (1 − this)
     function litres(m3) { const l = m3 * 1000, r = l >= 10000 ? 1000 : l >= 1000 ? 100 : 10; return big(Math.round(l / r) * r) + ' L'; }
     function litresBig(m3) { const l = m3 * 1000; return l >= 1e6 ? (l / 1e6).toFixed(1) + ' million litres' : big(Math.round(l / 1000) * 1000) + ' litres'; }
@@ -813,13 +814,29 @@
       $('hZones').innerHTML = `<div class="f-label">Show on the map</div>
         ${row('mask', `${sw('#9400d3')}Palm crowns`, 'Each crown found on the photo. Sand, tracks and buildings are left clear.')}
         ${row('dots', `${sw('#fff', 'border:2px solid #141414;border-radius:50%')}Counted palms`, 'One dot per palm found.')}
-        ${row('fgc', `${sw('#41ab5d')}Canopy cover (photo)`, `Share of the ground the crowns shade, over about 3 × 3 palms, as in the paper. ${data.prune_ha > 0
-          ? `${sw('rgba(255,140,0,.15)', 'border:2px solid #ff8c00')}About ${haText(data.prune_ha)} ha shades more than ${Math.round(data.prune_fgc * 100)}% and might benefit from pruning old fronds.`
-          : `No area shades more than ${Math.round(data.prune_fgc * 100)}%.`}`)}
+        ${row('fgc', `${sw('#41ab5d')}Canopy cover (photo)`, 'Share of the ground the crowns shade, over about 3 × 3 palms, as in the paper. The darkest green is 70% or more.')}
         ${row('s2', `${sw('#a1d99b')}Canopy cover (Sentinel-2)`, s2Txt)}
         ${(hOn.fgc || hOn.s2) ? rampHtml() : ''}
         <div class="sm" style="margin-top:8px">Tap the map to see the canopy cover at a point. Photo: ${esc(data.source)}, about ${num(data.m_per_pixel, 1)} m per pixel; its date is not published. Treat the numbers as estimates.</div>`;
       $('hZones').hidden = false; $('hOpacityCard').hidden = false;
+      renderPrune(data);
+    }
+    // Pruning: where the crowns shade 70% or more, pruning old fronds might lower the water the palms use (Al-Muaini et al. 2019)
+    function renderPrune(data) {
+      const t = data.prune_fgc, kc = (f) => KC_FULL * Math.max(0, LI_A * f + LI_B);
+      const more = Math.round((kc(t) / kc(0.5) - 1) * 100);
+      const where = data.prune_ha > 0
+        ? `About <b>${haText(data.prune_ha)} ha</b> of your farm (${Math.round(data.prune_pct)}% of the planted area) shades ${Math.round(t * 100)}% or more and might benefit from pruning. Pick “Canopy cover (photo)” above: it is the darkest green.`
+        : `No part of your farm shades ${Math.round(t * 100)}% or more, so there is little to gain from pruning for water.`;
+      $('hPrune').innerHTML = `<div class="f-label">Pruning</div>
+        <div class="sm" style="font-size:14px;color:#222">${where}</div>
+        <details class="more"><summary>Why and how?</summary><div class="sm">
+          <p style="margin:0 0 6px"><b>Why.</b> Palms use water in step with the sunlight their crowns catch. Where the crowns shade ${Math.round(t * 100)}% of the ground, palms need about ${more}% more water than where they shade 50%.</p>
+          <p style="margin:0 0 6px">The study behind our method found farms with canopies this dense, where palms catch more than half of the sunlight. At its research station, palms gave very good yields of 80–100 kg each while catching only 30–35%. Farmers usually limit each palm to about 8 bunches, but rarely balance the number of fronds against them. The authors suggest that pruning fronds more could lower water use without lowering the yield; they note this still needs testing.</p>
+          <p style="margin:0 0 6px"><b>How.</b> Remove dry, broken and the oldest lower fronds, and keep enough green fronds for the bunches the palm carries. Ask your agricultural extension officer how many to keep for your variety.</p>
+          <p style="margin:0">After pruning, Bustan’s canopy cover falls once a newer photo is used, and so does the water it recommends.</p>
+          <p style="margin:6px 0 0;color:#6b6b6b">Source: Al-Muaini et al. (2019), Agricultural Water Management 223, 105702.</p></div></details>`;
+      $('hPrune').hidden = false;
     }
     $('hZones').addEventListener('change', (e) => {
       const k = e.target.dataset && e.target.dataset.layer;
@@ -937,9 +954,9 @@
       if (wb) {
         imgs.push(L.imageOverlay(wb.image, wb.bounds, { opacity, pane: 'indices' }));
         for (const b of wb.blocks) {
-          const v = `${b.name}${b.check ? ' ⚠' : ''}<br><span style="font-size:15px">${b.litres_palm_day ? Math.round(b.litres_palm_day) + ' L' : litres(b.m3_week / 7)}</span>`;
+          const v = `${b.name}<br><span style="font-size:15px">${b.litres_palm_day ? Math.round(b.litres_palm_day) + ' L' : litres(b.m3_week / 7)}</span>`;
           g.addLayer(L.marker([b.lat, b.lon], { interactive: false, keyboard: false,
-            icon: L.divIcon({ className: 'blk-lbl' + (b.check ? ' chk' : ''), html: v, iconSize: [90, 34], iconAnchor: [45, 17] }) }));
+            icon: L.divIcon({ className: 'blk-lbl', html: v, iconSize: [90, 34], iconAnchor: [45, 17] }) }));
         }
       }
       if (d.map) imgs.push(L.imageOverlay(d.map.image, farmBounds, { opacity, pane: 'indices' }));
@@ -957,7 +974,7 @@
       return `<b>${b.name}</b><div>${b.litres_palm_day ? `<b>${Math.round(b.litres_palm_day)} litres per palm a day</b><br>` : ''}${litres(b.m3_week / 7)} a day for the block<br>
         About ${Math.round(b.palms)} palms on ${haText(b.area_m2 / 10000)} ha<br>Canopy cover ${Math.round(b.fgc * 100)}% (${src}) → Kc ${num(b.kc, 2)}</div>` +
         (wb.source === 'photo' ? `<div class="sm" style="margin-top:6px">With Sentinel-2 instead: canopy ${Math.round(b.s2.fgc * 100)}%, ${b.s2.litres_palm_day ? Math.round(b.s2.litres_palm_day) + ' litres per palm a day' : litres(b.s2.m3_week / 7) + ' a day'}. Needs calibration.</div>` : '') +
-        (b.check ? `<div class="sm" style="margin-top:6px;color:#8a4500"><b>Check on the ground.</b> Sentinel-2 shows the canopy here is much smaller than in the same months of earlier years (${Math.round(b.s2.fgc * 100)}% now, about ${Math.round(b.fgc_s2_before * 100)}% before). The palms may be drying, cut or heavily pruned, or the photo may be out of date.</div>` : '');
+        '';
     }
     const lowZoom = () => map.getContainer().classList.toggle('lowzoom', map.getZoom() < 17);
     map.on('zoomend', lowZoom); lowZoom();
@@ -968,26 +985,24 @@
         $('wBanner').className = 'banner';
         $('wBanner').innerHTML = `<div class="b-tag">Irrigation this week</div>
           <div class="b-title">${w.litres_palm_day ? `About ${Math.round(w.litres_palm_day)} L per palm a day` : `About ${litres(perDay)} a day`}</div>
-          <div class="b-sub">${w.litres_palm_day ? `That is about ${litres(perDay)} a day for your ${big(w.palms)} palms. ` : ''}Your farm is split into ${wb.n_blocks} irrigation blocks of about ${haText(wb.area_m2 / wb.n_blocks / 10000)} ha, about one valve zone each; each block gets its own amount.</div>`;
+          <div class="b-sub">${w.litres_palm_day ? `That is about ${litres(perDay)} a day for your ${big(w.palms)} palms. ` : ''}Your farm is split 4 × 4 into ${wb.n_blocks} irrigation blocks along the palm rows; each block gets its own amount.</div>`;
         setTile('', w.litres_palm_day ? Math.round(w.litres_palm_day) + ' L/palm' : litres(perDay));
       } else {
         $('wBanner').className = 'banner';
         $('wBanner').innerHTML = `<div class="b-tag">No result</div><div class="b-title">We couldn’t work out the irrigation</div><div class="b-sub">${esc(d.water_error || '')}</div>`;
         setTile('', '–');
       }
-      const checks = wb ? wb.blocks.filter(b => b.check) : [];
       const lpd = (x) => x.litres_palm_day ? Math.round(x.litres_palm_day) : '–';
       const src = wb && wb.source === 'photo' ? 'the high-resolution photo' : 'Sentinel-2';
       $('wResult').innerHTML =
         (d.state === 'drying' ? `<div class="note" style="margin-bottom:10px"><b>Palms are drying.</b> ${esc(d.explanation)}${d.map ? ` About ${haText(d.map.drying_ha)} ha, ${Math.round(d.map.drying_pct)}% of your palms.` : ''} ${esc(WATER_DRY_ACTION)}</div>` : '') +
         (wb ? `<div class="f-label">Irrigation blocks</div>
           <table class="yt"><tr><th>Block</th><th>Palms</th><th>Canopy</th><th>L per palm<br>a day</th><th>L a day<br>for block</th></tr>
-          ${wb.blocks.map(b => `<tr><td>${b.name}${b.check ? ' ⚠' : ''}</td><td>${Math.round(b.palms || b.palms_counted)}</td><td>${Math.round(b.fgc * 100)}%</td><td class="rec">${lpd(b)}</td><td>${big(Math.round(b.m3_week / 7 * 100) * 10)}</td></tr>`).join('')}
+          ${wb.blocks.map(b => `<tr><td>${b.name}</td><td>${Math.round(b.palms || b.palms_counted)}</td><td>${Math.round(b.fgc * 100)}%</td><td class="rec">${lpd(b)}</td><td>${big(Math.round(b.m3_week / 7 * 100) * 10)}</td></tr>`).join('')}
           <tr class="tot"><td>Farm</td><td>${w.palms ? big(w.palms) : '–'}</td><td>${Math.round(w.fgc * 100)}%</td><td class="rec">${lpd(w)}</td><td>${big(Math.round(perDay * 100) * 10)}</td></tr></table>
           <div class="sm" style="margin-top:6px">Tap a block on the map for its details.</div>
           <details class="more"><summary>How is this worked out?</summary><div class="sm">
             For each block we measure how much of the ground the palm crowns shade on ${src} (canopy cover). That gives the share of sunlight the palms catch, and so how much water they use compared with the weather's demand (ET₀ of the last ${w.days} days, about ${num(w.et0_per_day)} mm a day). We then add 50%: 25% safety margin and 25% to flush salt below the roots. Method: Al-Muaini et al. (2019), measured on date palm farms in the UAE.${wb.layout === 'strips' ? ' Your farm is long and narrow, so the blocks are strips.' : ''}</div></details>` : '') +
-        (checks.length ? `<div class="note" style="margin-top:10px;border-color:#ff8c00"><b>${checks.map(b => b.name).join(', ')}: check on the ground ⚠</b><br>Sentinel-2 shows the canopy is much smaller than in the same months of the last ${wb.check_years} years. The palms may be drying, cut or heavily pruned, or the photo may be out of date.</div>` : '') +
         (wb && wb.source === 'photo' ? `<details class="more"><summary>Alternative: Sentinel-2 (needs calibration)</summary>
           <table class="yt"><tr><th>Block</th><th>Canopy</th><th>L per palm<br>a day</th><th>L a day<br>for block</th></tr>
           ${wb.blocks.map(b => `<tr><td>${b.name}</td><td>${Math.round(b.s2.fgc * 100)}%</td><td>${lpd(b.s2)}</td><td>${big(Math.round(b.s2.m3_week / 7 * 100) * 10)}</td></tr>`).join('')}
@@ -1033,7 +1048,7 @@
     const yearCache = new Map();
     let yearInflight = null;
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const Y_METHODS = [['fixed', 'Same all year'], ['fao', 'Full canopy'], ['photo', 'Your canopy'], ['s2', 'Sentinel-2*']];
+    const Y_METHODS = [['fixed', 'Same all year'], ['photo', 'Bustan (your canopy)']];
     function renderYear(d) {
       const sv = d.saving;
       const palms = d.palms && (d.palms.estimated || d.palms.counted || d.palms.expected);
@@ -1059,12 +1074,10 @@
       html += `<tr class="tot"><td>${u === 'lpd' ? 'Average' : 'Year'}</td>${cols.map(([k]) => `<td class="${k === recK ? 'rec' : ''}">${fmt(conv(d.totals_mm[k], ndays))}</td>`).join('')}</tr></table></div>`;
       $('yTable').innerHTML = html;
       const s = d.settings, cp = d.canopy.photo, cs = d.canopy.s2;
-      $('yNotes').innerHTML = `<div style="margin-top:6px">Your canopy (highlighted) is what Bustan recommends. *Sentinel-2 needs calibration.</div><details class="more"><summary>What do the columns mean?</summary><div style="margin-top:4px"><b>Same all year</b>: one setting every week, large enough for the hottest week of the full-canopy formula. This is how many farms irrigate.</div>
-        <div style="margin-top:4px"><b>Full canopy</b>: FAO Kc ${s.kc_fao} × ET₀, minus rain that counts, ÷ ${s.irrigation_efficiency} for losses. It assumes the crowns cover all the ground.</div>
-        <div style="margin-top:4px"><b>Your canopy</b>: ${s.target_factor} × Kc × ET₀ (minus rain that counts), with Kc = ${s.kc_full} × (${s.li_a} × canopy cover − ${Math.abs(s.li_b)}) (Al-Muaini et al. 2019).
-          ${cp ? `Photo: cover ${Math.round(cp.fgc * 100)}%, Kc ${num(cp.kc, 2)}.` : ''} ${cs ? `Sentinel-2: cover ${Math.round(cs.fgc * 100)}%, Kc ${num(cs.kc, 2)}.` : ''}</div>
+      $('yNotes').innerHTML = `<div style="margin-top:6px">Bustan (highlighted) gives each month what your canopy needs.</div><details class="more"><summary>What do the columns mean?</summary><div style="margin-top:4px"><b>Same all year</b>: one setting every week, large enough for the hottest week, worked out with the standard formula for palms that cover all the ground (FAO Kc ${s.kc_fao}, ÷ ${s.irrigation_efficiency} for losses). This is how many farms irrigate.</div>
+        <div style="margin-top:4px"><b>Bustan (your canopy)</b>: ${s.target_factor} × Kc × ET₀ (minus rain that counts), with Kc = ${s.kc_full} × (${s.li_a} × canopy cover − ${Math.abs(s.li_b)}) (Al-Muaini et al. 2019).
+          ${cp ? `Canopy cover ${Math.round(cp.fgc * 100)}% (photo), Kc ${num(cp.kc, 2)}.` : ''}</div>
         ${palms ? `<div style="margin-top:4px">Litres per palm use about ${big(palms)} palms: the palms we counted, and where crowns touch, the crown area ÷ the space each palm has.</div>` : ''}
-        <div style="margin-top:4px"><b>Sentinel-2</b>: the same canopy method with canopy cover from Sentinel-2 greenness. It needs calibration on the ground before it can replace the photo.</div>
         <div style="margin-top:4px">Weather: ${esc(d.source)}, ${d.year}, the last full calendar year.</div></details>`;
       $('yTableCard').hidden = false;
       if (farmerTab === 'year') $('fUpdated').textContent = 'Based on ' + d.year + ' weather';
@@ -1094,13 +1107,11 @@
     }
 
     // --- First visit: draw the farm or try an example ---
-    const EXAMPLE_FARM = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[
-      [53.716578, 23.167152], [53.716825, 23.16735], [53.718445, 23.167636], [53.720516, 23.168001],
-      [53.721009, 23.166107], [53.72293, 23.166541], [53.723391, 23.164647], [53.717415, 23.163592], [53.716578, 23.167152]]] } }] };
-    const EXAMPLES = [                    // 1: Saih Al Khair, 2: Al Thrwania (Al Dhafra), 3: Liwa
-      { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[53.783628, 23.363192], [53.784594, 23.36332], [53.7849, 23.361483], [53.783993, 23.361345], [53.783628, 23.363192]]] } }] },
+    const EXAMPLES = [                    // farms from Al-Muaini et al. (2019), all in Al Dhafra: 1 Al Thrwania, 2 Al Mezair'a, 3 Saih Al Khair
       { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[53.775828, 23.360887], [53.777722, 23.361232], [53.777888, 23.36039], [53.775995, 23.360055], [53.775828, 23.360887]]] } }] },
-      EXAMPLE_FARM];
+      { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[53.9801323, 23.1410111], [53.9808565, 23.1413564], [53.981688, 23.1386434], [53.9803737, 23.1386434], [53.9803201, 23.1399999], [53.9801592, 23.1399999], [53.9801323, 23.1410111]]] } }] },
+      { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[53.783628, 23.363192], [53.784594, 23.36332], [53.7849, 23.361483], [53.783993, 23.361345], [53.783628, 23.363192]]] } }] },
+    ];
     let drawHandler = null;
     function setSetupDrawing(on) {
       $('fSetupText').textContent = on
@@ -1162,14 +1173,13 @@
           if (zoneKind === 'water') {
             const wb = zonesData && zonesData.water && zonesData.water.blocks;
             box.innerHTML = '<b>Irrigation this week</b>' + (wb ? `<div class="sm">${wb.value === 'litres_palm_day' ? 'Litres per palm a day' : 'mm a week'}</div><div class="wramp"></div><div class="ramp-lbl"><span>${Math.round(wb.min)}</span><span>${Math.round(wb.max)}</span></div>` : '')
-              + (wb && wb.n_check ? '<div class="zone" style="padding:3px 0"><span class="sw" style="border:2px solid #ff8c00"></span><span>Check on the ground ⚠</span></div>' : '')
+              + ''
               + (zonesData && zonesData.map ? '<div class="zone" style="padding:3px 0"><span class="sw" style="background:#8c510a"></span><span>Drying compared with the 3 weeks before</span></div>' : '');
             return;
           }
           const line = (sw, t) => `<div class="zone" style="padding:3px 0">${sw}<span>${t}</span></div>`;
           let html = '<b>Canopy cover</b>';
           if (hOn.fgc || hOn.s2) html += `<div class="sm">Ground shaded (${hOn.fgc && hOn.s2 ? 'photo and Sentinel-2' : hOn.fgc ? 'photo' : 'Sentinel-2'})</div>` + rampHtml();
-          if (hOn.fgc) html += line('<span class="sw" style="background:rgba(255,140,0,.15);border:2px solid #ff8c00"></span>', 'Might benefit from pruning');
           if (hOn.mask) html += line('<span class="sw" style="background:#9400d3"></span>', 'Palm crowns');
           if (hOn.dots) html += line('<span class="sw" style="background:#fff;border:2px solid #141414;border-radius:50%"></span>', 'Counted palm');
           box.innerHTML = html;

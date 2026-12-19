@@ -714,8 +714,6 @@ def crown_map(ring):
         dots[max(0, cy - 2):cy + 3, max(0, cx - 2):cx + 3] = (20, 20, 20, 255)
         dots[max(0, cy - 1):cy + 2, max(0, cx - 1):cx + 2] = (255, 255, 255, 255)
     fgc_img = fgc_rgba(local_fgc, inside)                           # layer: canopy cover (FGC) over about 3 x 3 palms
-    edge = prune & ~ndimage.binary_erosion(prune, iterations=2)
-    fgc_img[edge] = (255, 140, 0, 255)                              # with an orange edge round areas that might benefit from pruning
     west, north = lonlat(x0, y0)
     east, south = lonlat(x1, y1)
     area_ha = ring_area_m2(ring) / 10000
@@ -1020,11 +1018,11 @@ def farm_canopy(ring, geometry):
         return {**canopy_kc(s["fgc"]), "source": "sentinel-2", "palms": None, "palms_counted": None, "palms_expected": None}
 
 
-BLOCK_HA = 0.5                   # ha: about one drip valve zone; the farm is split into blocks of about this size,
-BLOCKS_MIN, BLOCKS_MAX = 2, 16   # lined up with the planting rows (borders fall between palm rows), as near square as the farm allows
+BLOCK_GRID = (4, 4)              # the farm is split 4 x 4 into irrigation blocks, lined up with the planting rows
+                                 # (borders fall between palm rows)
 BLOCK_FALLBACK_STEP = 7.5        # m: planting step assumed when no planting grid is found
 CHECK_DROP = 0.15                # a block whose canopy cover is this much below its best of the same months in the last CHECK_YEARS
-CHECK_YEARS = 3                  # years (each year shifted by the farm-wide change, so a different image does not count) is marked
+CHECK_YEARS = 0                  # years (each year shifted by the farm-wide change, so a different image does not count) is marked
                                  # "check on the ground" and keeps that earlier cover for its water: drying palms must not get less water
 
 
@@ -1049,7 +1047,7 @@ def farm_frame(ring, zoom=CROWN_ZOOM):
 
 
 def water_blocks(ring, geometry, wx_days, end, year_days=None):
-    """The farm as irrigation blocks of about BLOCK_HA each. Each block's water comes from its own canopy cover measured on the high-resolution photo,
+    """The farm as 4 x 4 irrigation blocks. Each block's water comes from its own canopy cover measured on the high-resolution photo,
     as in Al-Muaini et al. (2019): FGC = crown area share x (1 - light through the fronds) -> LI -> Kc -> 1.5 x ETc.
     Sentinel-2 canopy cover is worked out for each block too, as an alternative that still needs calibration on the ground."""
     f = farm_frame(ring)
@@ -1081,16 +1079,7 @@ def water_blocks(ring, geometry, wx_days, end, year_days=None):
     len_u = (U.max() - U.min()) * np.linalg.norm(e1)
     len_v = (V.max() - V.min()) * np.linalg.norm(e2)
     block = np.full((H, W), -1, int)
-    # how many blocks: about one per BLOCK_HA; split each side so the blocks come out near square
-    n_want = int(np.clip(round(inside.sum() * mpp * mpp / 10000 / BLOCK_HA), BLOCKS_MIN, BLOCKS_MAX))
-    best = None
-    for nu in range(1, n_want + 1):
-        nv = max(1, round(n_want / nu))
-        bu, bv = len_u / nu, len_v / nv
-        score = abs(math.log(bu / bv)) + 0.5 * abs(nu * nv - n_want)   # square blocks, close to the count wanted
-        if best is None or score < best[0]:
-            best = (score, nu, nv)
-    _, nu, nv = best
+    nu, nv = BLOCK_GRID
     cuts_u = sorted({round(float(np.quantile(U, i / nu))) for i in range(1, nu)})
     cuts_v = sorted({round(float(np.quantile(V, i / nv))) for i in range(1, nv)})
     block[inside] = np.searchsorted(cuts_u, U, side="right") * (len(cuts_v) + 1) + np.searchsorted(cuts_v, V, side="right")
@@ -1182,7 +1171,7 @@ def water_blocks(ring, geometry, wx_days, end, year_days=None):
                        "palms": palms, "palms_counted": int(counted[k]), **main, "s2": alt,
                        "fgc_s2_before": base_k[k], "check": bool(check)})
 
-    # picture: blocks shaded light to dark blue by the water they need, white borders, orange border where to check
+    # picture: blocks shaded light to dark blue by the water they need, white borders
     key = "litres_palm_day" if all(b["litres_palm_day"] for b in blocks) else "target_week_mm"
     vals_b = np.array([b[key] for b in blocks])
     lo, hi = float(vals_b.min()), float(vals_b.max())
@@ -1197,8 +1186,6 @@ def water_blocks(ring, geometry, wx_days, end, year_days=None):
     edge[:-1, :] |= block[:-1, :] != block[1:, :]
     edge = ndimage.binary_dilation(edge, iterations=2) & inside
     rgba[edge] = (255, 255, 255, 240)
-    flagged = np.isin(block, [b["id"] for b in blocks if b["check"]])
-    rgba[flagged & ~ndimage.binary_erosion(flagged, iterations=4)] = (255, 140, 0, 255)
     step = max(1, int(round(3 / mpp)))
     gid = block[step // 2::step, step // 2::step]
     total_area = float(inside.sum()) * mpp * mpp

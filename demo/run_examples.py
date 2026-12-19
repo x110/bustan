@@ -12,9 +12,9 @@ APP = Path(__file__).resolve().parent.parent / "app"
 sys.path.insert(0, str(APP))
 import server  # noqa: E402  (loads app/.env itself; nothing secret is printed)
 
-FARMS = [("Example 1: Saih Al Khair", "paper-farm1-saih-al-khair"),
-         ("Example 2: Al Thrwania", "paper-farm5-al-thrwania"),
-         ("Example 3: Liwa", "example-liwa-22ha")]
+FARMS = [("Example 1: Al Thrwania", "paper-farm5-al-thrwania"),
+         ("Example 2: Al Mezair'a", "paper-farm3-al-mezaira"),
+         ("Example 3: Saih Al Khair", "paper-farm1-saih-al-khair")]
 
 for name, f in FARMS:
     g = json.loads((Path(__file__).parent / "farms" / f"{f}.geojson").read_text())
@@ -31,7 +31,6 @@ for name, f in FARMS:
     print(f"  crown cover {c['fgc'] / (1 - server.FROND_GAP):.0%}, shade (FGC) {c['fgc']:.0%}")
     print(f"  this week: {litres_day:,.0f} L a day = {litres_day / palms:.0f} L per palm a day, in {wb['n_blocks']} blocks ({wb['layout']})")
     for b in bl:
-        flag = "  check on the ground" if b["check"] else ""
         print(f"    {b['name']:>8}: {b['area_m2'] / 1e4:.2f} ha, {b['palms']:.0f} palms, FGC {b['fgc']:.0%} -> Kc {b['kc']:.2f}, "
-              f"{b['litres_palm_day']:.0f} L/palm/day; Sentinel-2 FGC {b['s2']['fgc']:.0%}{flag}")
+              f"{b['litres_palm_day']:.0f} L/palm/day; Sentinel-2 FGC {b['s2']['fgc']:.0%}")
     print(f"  Sentinel-2 photo of {wb.get('s2_date')}")
