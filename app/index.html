@@ -48,6 +48,28 @@
     .field-label { display: block; margin: 8px 0 2px; }
     .zone { display: flex; gap: 10px; padding: 6px 0; align-items: flex-start; }
     .sw { width: 14px; height: 14px; border-radius: 3px; margin-top: 3px; flex: none; }
+    #fChange, #fAdv, .f-head h1 { white-space: nowrap; }
+    #fChange, #fAdv { font-size: 13px; padding: 6px 10px; min-height: 0; }
+    .yt { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .yt th, .yt td { padding: 4px 3px; text-align: right; border-bottom: 1px solid #ECEAE3; }
+    .yt th:first-child, .yt td:first-child { text-align: left; }
+    .yt th { font-weight: 600; color: #4F5B53; vertical-align: bottom; line-height: 14px; }
+    .yt .rec { background: #EEF6EE; font-weight: 700; }
+    .yt tr.tot td { font-weight: 700; border-top: 2px solid #C9CFC6; border-bottom: 0; }
+    .big-num { font-size: 28px; font-weight: 700; line-height: 34px; }
+    .blk-lbl { color: #08306b; font: 700 11px/14px system-ui, sans-serif; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; white-space: nowrap; text-align: center; pointer-events: none; }
+    .lowzoom .blk-lbl { font-size: 10px; }
+    .blk-lbl.chk { color: #8a4500; }
+    .wramp { height: 10px; border-radius: 2px; background: linear-gradient(90deg, #deebf7, #08519c); margin-top: 5px; }
+    details.more { margin-top: 10px; border-top: 1px solid #ECEAE3; padding-top: 8px; }
+    details.more summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #2b4a36; }
+    details.more[open] summary { margin-bottom: 6px; }
+    .tscroll { overflow-x: auto; margin: 0 -4px; }
+    .lyr { display: flex; gap: 10px; padding: 7px 0; align-items: flex-start; cursor: pointer; }
+    .lyr input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; }
+    .ramp { display: flex; gap: 2px; margin-top: 5px; }
+    .ramp span { flex: 1; height: 10px; border-radius: 2px; }
+    .ramp-lbl { display: flex; justify-content: space-between; font-size: 11px; color: #4F5B53; }
     .note { font-size: 12px; color: #7a5a00; background: #fff6d6; border-radius: 8px; padding: 6px 8px; margin-top: 6px; }
     .bar.chg { background: linear-gradient(to right, #d73027, #fff, #3182bd); border: 1px solid #ddd; }
     .badge { display: inline-block; padding: 2px 12px; border-radius: 999px; font-weight: 700; color: #fff; }
@@ -152,7 +174,8 @@
     <div id="fScroll">
       <div class="f-head">
         <div><h1>My palm farm</h1><div class="sm" id="fUpdated">Checking the latest satellite photo…</div></div>
-        <button id="fAdv" type="button">Explain results</button>
+        <div style="display:flex;gap:6px"><button id="fChange" type="button" hidden>Change farm</button>
+        <button id="fAdv" type="button" style="display:none">Explain results</button></div>
       </div>
 
       <div id="fSetup" class="f-card" hidden>
@@ -160,8 +183,12 @@
         <div class="b-sub" id="fSetupText">Search for your farm on the map, then draw its outline. Or try an example farm to see how the app works.</div>
         <div class="f-actions">
           <button id="fDraw" type="button" class="primary">Draw my farm</button>
-          <button id="fExample" type="button">Try an example farm</button>
+          <span class="sm" id="fExampleLabel" style="align-self:center">Or try an example:</span>
+          <button type="button" class="ex-btn" data-example="0">Example 1 · Saih Al Khair, 2 ha</button>
+          <button type="button" class="ex-btn" data-example="1">Example 2 · Al Thrwania, 1.9 ha</button>
+          <button type="button" class="ex-btn" data-example="2">Example 3 · Liwa, 22 ha</button>
           <button id="fDrawCancel" type="button" hidden>Cancel</button>
+          <button id="fKeep" type="button" class="textbtn" hidden>Keep my current farm</button>
         </div>
       </div>
 
@@ -175,25 +202,45 @@
         <div class="f-card" id="fNext">
           <div class="f-label">What next?</div>
           <div class="f-actions">
-            <button type="button" class="primary" data-go="water">Check water stress</button>
-            <button type="button" data-go="health">See canopy density</button>
+            <button type="button" data-go="water">See irrigation</button>
+            <button type="button" data-go="health">See canopy cover</button>
+            <button type="button" data-go="year">See the yearly plan</button>
           </div>
         </div>
       </div>
 
       <div id="tabHealth" class="tabpanel" role="tabpanel" aria-labelledby="fTileHealth" hidden>
         <div id="hBanner" class="banner" role="status" aria-live="polite">
-          <div class="b-tag">Canopy density</div><div class="b-title">Measuring your canopy…</div><div class="b-sub">This takes a few seconds.</div>
+          <div class="b-tag">Canopy cover</div><div class="b-title">Counting your palms…</div><div class="b-sub">This takes a few seconds.</div>
         </div>
         <div class="f-card" id="hZones" hidden></div>
+        <div class="f-card" id="hOpacityCard" hidden>
+          <label class="f-label" for="hOpacity">Layer strength</label>
+          <input id="hOpacity" type="range" min="0" max="1" step="0.05" value="0.85" style="width:100%" aria-label="How strongly the layers cover the photo">
+          <div class="sm" style="display:flex;justify-content:space-between"><span>Photo only</span><span>Layers only</span></div>
+        </div>
+      </div>
+
+      <div id="tabYear" class="tabpanel" role="tabpanel" aria-labelledby="fTileYear" hidden>
+        <div id="yBanner" class="banner" role="status" aria-live="polite">
+          <div class="b-tag">Yearly plan (expected)</div><div class="b-title">Working out the year…</div><div class="b-sub">This takes a few seconds.</div>
+        </div>
+        <div class="f-card" id="yTableCard" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div class="f-label">Water each month</div>
+            <span class="sm">Litres per palm a day</span>
+          </div>
+          <div id="yTable"></div>
+          <div class="sm" id="yNotes"></div>
+        </div>
       </div>
 
       <div id="tabWater" class="tabpanel" role="tabpanel" aria-labelledby="fTileWater" hidden>
         <div id="wBanner" class="banner" role="status" aria-live="polite">
-          <div class="b-tag">Water stress</div><div class="b-title">Checking your farm…</div><div class="b-sub">This takes a few seconds.</div>
+          <div class="b-tag">Irrigation</div><div class="b-title">Working out your irrigation…</div><div class="b-sub">This takes a few seconds.</div>
         </div>
         <div class="f-card" id="wResult" hidden></div>
-        <div class="f-card" id="wIrrCard">
+        <div class="f-card" id="wIrrCard" hidden>
           <div class="f-label">Water your farm gets</div>
           <div class="irr-row">
             <input id="wIrr" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 50" aria-label="Water given to the farm per week">
@@ -210,10 +257,13 @@
         <span class="n">My farm</span><span class="s" id="fTileFarmState">View</span></button>
       <button type="button" class="tile" role="tab" id="fTileWater" data-tab="water" aria-selected="false">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
-        <span class="n">Water stress</span><span class="s" id="fTileState">–</span></button>
+        <span class="n">Irrigation</span><span class="s" id="fTileState">–</span></button>
       <button type="button" class="tile" role="tab" id="fTileHealth" data-tab="health" aria-selected="false">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14z"/><path d="M5 19l7-7"/></svg>
-        <span class="n">Canopy density</span><span class="s" id="fTileHealthState">Map</span></button>
+        <span class="n">Canopy cover</span><span class="s" id="fTileHealthState">Map</span></button>
+      <button type="button" class="tile" role="tab" id="fTileYear" data-tab="year" aria-selected="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span class="n">Yearly plan</span><span class="s" id="fTileYearState">Table</span></button>
     </div>
   </aside>
 
@@ -223,7 +273,7 @@
 
     <section class="card" aria-labelledby="wdTitle">
       <h2 id="wdTitle">Water stress: how your result was worked out</h2>
-      <div class="sm">Two questions: are the palms drying, and do they get the water they need?</div>
+      <div class="sm">Two questions: are the palms drying, and how much water do they need this week?</div>
       <div id="wdBody"><div class="sm" style="margin-top:8px">Nothing calculated yet.</div></div>
     </section>
 
@@ -269,7 +319,7 @@
     });
     const satellite = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19, attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics'
+      maxZoom: 20, maxNativeZoom: 18, attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics'
     });
     const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/';
     const labels = [
@@ -454,10 +504,8 @@
     }
     map.on('click', (e) => {
       if (drawing || Date.now() - lastDrawStop < 400) return;      // clicks while drawing are not location lookups
-      const txt = e.latlng.lat.toFixed(6) + ', ' + e.latlng.lng.toFixed(6);
-      coordPopup.setLatLng(e.latlng)
-        .setContent(`<b>Location</b><div>${txt}</div><button type="button" class="copy" data-coords="${txt}">Copy coordinates</button>`)
-        .openOn(map);
+      const html = fgcAtHtml(e.latlng) + blockAtHtml(e.latlng);
+      if (html) coordPopup.setLatLng(e.latlng).setContent(html).openOn(map);
     });
     map.getContainer().addEventListener('click', async (e) => {
       const btn = e.target.closest('button.copy');
@@ -551,12 +599,19 @@
       hideAllOverlays();
       if (zonesShown) map.removeLayer(zonesShown);
       zonesData = data; zoneKind = kind;
-      zonesShown = L.imageOverlay(data.image, shapes[0].getBounds(), { opacity, pane: 'indices' }).addTo(map);
+      if (kind === 'health') { zonesShown = healthGroup(data).addTo(map); updateLegend(); return; }
+      if (kind === 'water') { zonesShown = waterGroup(data, shapes[0].getBounds()).addTo(map); updateLegend(); return; }
+      zonesShown = L.imageOverlay(data.image, data.bounds || shapes[0].getBounds(), { opacity, pane: 'indices' }).addTo(map);
       updateLegend();
     }
 
     // --- Farmer screen: plain words, one answer ---
 
+    const big = (n) => Number(n).toLocaleString('en-GB');
+    // water in litres everywhere: litres(m³) → "49,000 L"; litresBig(m³) → "50.1 million litres"
+    const FROND_GAP = 0.125;   // light through a crown (Al-Muaini et al. 2019): shade = crown cover × (1 − this)
+    function litres(m3) { const l = m3 * 1000, r = l >= 10000 ? 1000 : l >= 1000 ? 100 : 10; return big(Math.round(l / r) * r) + ' L'; }
+    function litresBig(m3) { const l = m3 * 1000; return l >= 1e6 ? (l / 1e6).toFixed(1) + ' million litres' : big(Math.round(l / 1000) * 1000) + ' litres'; }
     const esc = (x) => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const haText = (v) => v >= 10 ? String(Math.round(v)) : v.toFixed(1);
     const fractionWord = (p) => p <= 12 ? 'a small part' : p <= 22 ? 'about a fifth' : p <= 29 ? 'about a quarter'
@@ -581,11 +636,15 @@
       const ring = layer.getLatLngs()[0], ha = areaOf(layer) / 10000;
       let per = 0;
       for (let i = 0; i < ring.length; i++) per += ring[i].distanceTo(ring[(i + 1) % ring.length]);
-      const c = layer.getBounds().getCenter();
-      const irr = irrigation.value === '' ? 'Not entered yet' : irrigation.value + (irrigation.unit === 'm3' ? ' m³' : ' mm') + ' per week';
       const row = (k, v) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`;
-      $('fFarmInfo').innerHTML = row('Size', haText(ha) + ' ha') + row('Around the edge', (per / 1000).toFixed(1) + ' km') +
-        row('Centre', c.lat.toFixed(5) + ', ' + c.lng.toFixed(5)) + row('Water you give', esc(irr));
+      const bk = boundaryKey(), hd = healthCache.get(['h', bk].join('|')), wd = waterCache.get(['w', $('dTo').value, bk].join('|'));
+      const ww = wd && wd.water, yd = yearCache.get(['y', bk].join('|'));
+      const wait = '<span class="sm">working it out…</span>';
+      $('fFarmInfo').innerHTML = row('Size', haText(ha) + ' ha')
+        + row('Palms', ww && ww.palms ? big(ww.palms) : hd ? big(hd.palms) : wait)
+        + row('Crowns cover', hd ? Math.round(hd.fgc / (1 - FROND_GAP) * 100) + '% of the ground' : wait)
+        + row('Water this week', ww ? (ww.litres_palm_day ? `${Math.round(ww.litres_palm_day)} L per palm a day` : `${litres(ww.target_m3_week / 7)} a day`) : wait)
+        + row('Expected saving a year', yd && yd.saving ? `${litresBig(yd.saving.m3)} (${Math.round(yd.saving.pct)}%)` : wait);
       $('fFarmText').hidden = true;
       $('fTileFarmState').textContent = haText(ha) + ' ha';
     }
@@ -595,22 +654,17 @@
       drawHandler.enable();
     });
     $('aBack').addEventListener('click', () => setMode(true));
-    // --- Farmer tabs: Canopy density (SAVI zones) and Water stress ---
-    // Edit these words freely. Zone 1 = densest, 3 = sparsest (compared with the rest of the farm).
-    // Plain description only: less cover can also mean wider spacing, young palms or recent pruning.
-    const HEALTH = {
-      1: { name: 'Dense', todo: 'The greenest part of your farm.' },
-      2: { name: 'Medium', todo: 'Close to your farm’s average.' },
-      3: { name: 'Sparse', todo: 'Open ground between palms: wider spacing, young palms, pruning or bare patches.' }
-    };
+    // --- Farmer tabs: Canopy cover (palm crowns on high-resolution imagery) and Water stress ---
     let farmerTab = 'farm';              // after drawing, the farmer first sees the farm summary
     const isFarmer = () => document.body.classList.contains('farmer');
 
-    function selectTab(tab) {            // the farm summary is home: tapping the open Water stress tab again goes back to it
+    function selectTab(tab) {
+      map.closePopup();            // the farm summary is home: tapping the open Water stress tab again goes back to it
       farmerTab = (tab === farmerTab && tab !== 'farm') ? 'farm' : tab;
       applyTab();
     }
     function applyTab() {                // show what the current tab needs (the map is never moved here)
+      if (choosingFarm) return;          // the welcome card is open for choosing another farm
       const tab = farmerTab || 'farm', has = drawnItems.getLayers().length > 0;
       document.querySelectorAll('#fTabs [data-tab]').forEach(b => {
         const on = b.dataset.tab === tab;
@@ -619,6 +673,7 @@
       $('tabFarm').hidden = !has || tab !== 'farm';
       $('tabHealth').hidden = !has || tab !== 'health';
       $('tabWater').hidden = !has || tab !== 'water';
+      $('tabYear').hidden = !has || tab !== 'year';
       if (!has) return;
       if (tab === 'farm') {
         if (!drawing) renderFarmInfo();
@@ -627,7 +682,7 @@
       const kind = tab === 'health' ? 'health' : tab === 'water' ? 'water' : null;
       if (kind !== zoneKind || !kind) hideZones();       // the map shows only the zones of the tab that is open
       // all results are worked out in the background; the open tab shows its own
-      runHealth(false); runWater(false);
+      runHealth(false); runWater(false); runYear(false);
     }
     $('fTabs').addEventListener('click', (e) => {
       const b = e.target.closest('[data-tab]');
@@ -641,57 +696,138 @@
     const healthCache = new Map();
     function healthLoading() {
       $('hBanner').className = 'banner';
-      $('hBanner').innerHTML = '<div class="b-tag">Canopy density</div><div class="b-title">Measuring your canopy…</div><div class="b-sub">This takes a few seconds.</div>';
-      $('hZones').hidden = true;
+      $('hBanner').innerHTML = '<div class="b-tag">Canopy cover</div><div class="b-title">Counting your palms…</div><div class="b-sub">This takes a few seconds.</div>';
+      $('hZones').hidden = true; $('hOpacityCard').hidden = true;
     }
-    function healthRange() {             // the last 30 days, ending on the "To" date
-      const to = $('dTo').value, d = new Date(to + 'T00:00:00Z');
-      d.setUTCDate(d.getUTCDate() - 29);
-      return [d.toISOString().slice(0, 10), to];
+    // Canopy cover layers: one at a time on the map
+    const H_LAYERS = ['s2', 'fgc', 'mask', 'dots'];
+    const hOn = { fgc: false, s2: false, mask: true, dots: false };
+    const s2Cache = new Map();
+    let s2Inflight = null, s2Error = null;
+    const FGC_RAMP = ['#e5f5e0', '#a1d99b', '#41ab5d', '#005a32'];
+    const rampHtml = () => `<div class="ramp">${FGC_RAMP.map(c => `<span style="background:${c}"></span>`).join('')}</div>
+      <div class="ramp-lbl"><span>under 30%</span><span>30–50%</span><span>50–70%</span><span>over 70%</span></div>`;
+    function healthGroup(d) {             // the layers that are on, as one map layer
+      const g = L.layerGroup(), op = +$('hOpacity').value;
+      const s2 = s2Cache.get(boundaryKey());
+      for (const k of H_LAYERS) {
+        if (!hOn[k]) continue;
+        const src = k === 's2' ? s2 && s2.image : d.layers[k];
+        if (!src) continue;
+        const bounds = k === 's2' ? s2.bounds : d.bounds;
+        g.addLayer(L.imageOverlay(src, bounds, { opacity: k === 'dots' ? 1 : op, pane: 'indices', className: 'h-' + k }));
+      }
+      g.setOpacity = (o) => g.eachLayer(l => { if (!l.options.className.endsWith('dots')) l.setOpacity(o); });
+      return g;
     }
-    function renderHealth(data, from, to) {
-      if (farmerTab === 'health') $('fUpdated').textContent = 'Satellite photos up to ' + niceDate(to);
-      const even = data.uniform;
+    function gridValue(g, bounds, ll, mercator) {   // value of a farm grid at a map point, or null outside it
+      const [[south, west], [north, east]] = bounds;
+      if (ll.lat < south || ll.lat > north || ll.lng < west || ll.lng > east) return null;
+      const my = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+      const fx = (ll.lng - west) / (east - west);
+      const fy = mercator ? (my(north) - my(ll.lat)) / (my(north) - my(south)) : (north - ll.lat) / (north - south);
+      const r = Math.min(g.rows - 1, Math.floor(fy * (g.height_px ? g.height_px / g.step_px : g.rows)));
+      const c = Math.min(g.cols - 1, Math.floor(fx * (g.width_px ? g.width_px / g.step_px : g.cols)));
+      const v = g.values[r] && g.values[r][c];
+      return v === undefined || v < 0 ? null : v;
+    }
+    function fgcAtHtml(ll) {             // "tap the map": canopy cover at that point, while the Canopy cover tab is open
+      if (!isFarmer() || farmerTab !== 'health') return '';
+      const bk = boundaryKey(), d = healthCache.get(['h', bk].join('|')), s2 = s2Cache.get(bk);
+      const lines = [];
+      if (d && d.fgc_grid) {
+        const v = gridValue(d.fgc_grid, d.bounds, ll, true);
+        if (v !== null) lines.push(`Photo: <b>${v}%</b>${v > d.prune_fgc * 100 ? ' (might benefit from pruning)' : ''}`);
+      }
+      if (s2 && s2.fgc_grid) {
+        const v = gridValue(s2.fgc_grid, s2.bounds, ll, false);
+        if (v !== null) lines.push(`Sentinel-2: <b>${v}%</b>`);
+      }
+      return lines.length ? `<b>Canopy cover here</b><div>${lines.join('<br>')}</div><div class="sm" style="margin-bottom:6px">Share of the ground shaded, over about 3 × 3 palms (photo) or 10 m (Sentinel-2).</div>` : '';
+    }
+    function redrawHealth() {
+      const d = healthCache.get(['h', boundaryKey()].join('|'));
+      if (d) showHealth(d);
+    }
+    async function loadS2() {             // Sentinel-2 cover is fetched the first time its layer is switched on
+      const bk = boundaryKey();
+      if (s2Cache.has(bk) || s2Inflight === bk) return;
+      s2Inflight = bk; s2Error = null; redrawHealth();
+      try {
+        const r = await fetch('/api/fgc-s2');
+        if (r.status === 404) throw new Error('the server is running an older version. Restart server.py and reload this page.');
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'request failed (' + r.status + ')');
+        s2Cache.set(bk, d);
+      } catch (e) { s2Error = e.message; }
+      finally { if (s2Inflight === bk) s2Inflight = null; }
+      if (bk === boundaryKey()) redrawHealth();
+    }
+    function renderHealth(data) {
+      if (farmerTab === 'health') $('fUpdated').textContent = 'High-resolution satellite photo';
+      const g = data.grid, exp = data.expected_palms;
       $('hBanner').className = 'banner';
-      $('hBanner').innerHTML = `<div class="b-tag">Canopy density</div>
-        <div class="b-title">${even ? 'Your farm looks very even' : 'Canopy density on your farm'}</div>
-        <div class="b-sub">${even ? 'Canopy density is similar everywhere, so the differences between areas are small.'
-                                  : 'Dark green is the densest and sand colour the sparsest. Colours compare areas within your own farm.'}</div>`;
-      const rows = data.zones.map(z => `
-        <div class="zone"><span class="sw" style="background:${z.color}"></span>
-          <div><b>${HEALTH[z.zone].name}</b><br><span class="sm">${HEALTH[z.zone].todo}</span><br>
-          <span class="sm">${haText(z.area_ha)} ha · ${Math.round(z.pct)}% of your farm</span></div></div>`).join('');
-      const few = data.pixels < 100 ? '<div class="note">Only a few clear satellite pixels, so treat this as a rough guide.</div>' : '';
-      $('hZones').innerHTML = rows + few + `<div class="sm" style="margin-top:6px">Based on satellite photos from ${niceDate(from)} to ${niceDate(to)}.</div>`;
-      $('hZones').hidden = false;
+      $('hBanner').innerHTML = `<div class="b-tag">Canopy cover</div>
+        <div class="b-title">About ${big(palmsAll(data))} palms</div>
+        <div class="b-sub">${palmsAll(data) > data.palms ? `We found ${big(data.palms)} separate crowns; where crowns touch we count by crown area. ` : ''}Their crowns cover about <b>${Math.round(data.fgc / (1 - FROND_GAP) * 100)}%</b> of the ground. Some light passes between the fronds, so they shade about ${Math.round(data.fgc * 100)}%; the water is worked out from the shade.${g ? ` The palms are planted about ${g.spacing_m[0]} × ${g.spacing_m[1]} m apart.` : ''}</div>`;
+      $('fTileHealthState').textContent = big(palmsAll(data)) + ' palms';
+      const bk = boundaryKey(), s2 = s2Cache.get(bk);
+      const s2Txt = s2 ? `About <b>${Math.round(s2.fgc * 100)}%</b> shaded, from the Sentinel-2 photo of ${s2.date ? niceDate(s2.date) : niceDate(s2.date_from) + ' to ' + niceDate(s2.date_to)} (10 m pixels, each covers 2–3 palms). Needs calibration on the ground before it can replace the photo.`
+        : s2Inflight === bk ? 'Loading Sentinel-2…'
+        : s2Error ? `Could not load: ${esc(s2Error)}`
+        : 'From free 10 m Sentinel-2 photos, updated every few days. Needs calibration on the ground.';
+      const row = (k, title, body) => `<label class="lyr"><input type="radio" name="hlayer" data-layer="${k}" ${hOn[k] ? 'checked' : ''}><div><b>${title}</b><br><span class="sm">${body}</span></div></label>`;
+      const sw = (bg, extra = '') => `<span class="sw" style="background:${bg};${extra};display:inline-block;vertical-align:-2px;margin:0 4px 0 0"></span>`;
+      $('hZones').innerHTML = `<div class="f-label">Show on the map</div>
+        ${row('mask', `${sw('#9400d3')}Palm crowns`, 'Each crown found on the photo. Sand, tracks and buildings are left clear.')}
+        ${row('dots', `${sw('#fff', 'border:2px solid #141414;border-radius:50%')}Counted palms`, 'One dot per palm found.')}
+        ${row('fgc', `${sw('#41ab5d')}Canopy cover (photo)`, `Share of the ground the crowns shade, over about 3 × 3 palms, as in the paper. ${data.prune_ha > 0
+          ? `${sw('rgba(255,140,0,.15)', 'border:2px solid #ff8c00')}About ${haText(data.prune_ha)} ha shades more than ${Math.round(data.prune_fgc * 100)}% and might benefit from pruning old fronds.`
+          : `No area shades more than ${Math.round(data.prune_fgc * 100)}%.`}`)}
+        ${row('s2', `${sw('#a1d99b')}Canopy cover (Sentinel-2)`, s2Txt)}
+        ${(hOn.fgc || hOn.s2) ? rampHtml() : ''}
+        <div class="sm" style="margin-top:8px">Tap the map to see the canopy cover at a point. Photo: ${esc(data.source)}, about ${num(data.m_per_pixel, 1)} m per pixel; its date is not published. Treat the numbers as estimates.</div>`;
+      $('hZones').hidden = false; $('hOpacityCard').hidden = false;
     }
+    $('hZones').addEventListener('change', (e) => {
+      const k = e.target.dataset && e.target.dataset.layer;
+      if (!k) return;
+      for (const x of H_LAYERS) hOn[x] = x === k;            // one layer at a time
+      if (k === 's2') loadS2();
+      redrawHealth();
+    });
     let healthInflight = null;
-    function showHealth(d, from, to) {
-      renderHealth(d, from, to);                              // only fills the Canopy density panel
+    function showHealth(d) {
+      if (hOn.s2 && !s2Cache.has(boundaryKey()) && s2Inflight !== boundaryKey()) loadS2();   // Sentinel-2 layer left on: load it for this farm too
+      renderHealth(d);                                        // only fills the Canopy cover panel
       if (isFarmer() && farmerTab === 'health') showMapOverlay(d, 'health');   // the map shows zones only while that tab is open
     }
     async function runHealth(force) {
       if (!drawnItems.getLayers().length) return;
       await boundaryReady();
-      const [from, to] = healthRange(), bk = boundaryKey();
-      const key = ['h', from, to, bk].join('|');
-      if (!force && healthCache.has(key)) { showHealth(healthCache.get(key), from, to); return; }
+      const bk = boundaryKey();
+      const key = ['h', bk].join('|');                         // the photo does not change with the dates
+      if (!force && healthCache.has(key)) { showHealth(healthCache.get(key)); return; }
       if (healthInflight === key) return;                     // already on its way; it will show when it arrives
       healthInflight = key;
       healthLoading();
       try {
-        const r = await fetch(`/api/zones?index=savi&palette=cover&method=std&from=${from}&to=${to}`);
+        const r = await fetch('/api/crowns');
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || 'request failed (' + r.status + ')');
+        if (!d.layers) throw new Error('The server is running an older version. Restart server.py and reload this page.');
         if (bk !== boundaryKey()) return;                      // the outline changed while this loaded; a newer request is on its way
         healthCache.set(key, d);
         if (healthCache.size > 10) healthCache.delete(healthCache.keys().next().value);
-        showHealth(d, from, to);
+        if (farmerTab === 'farm' && !drawing) renderFarmInfo();
+        showHealth(d);
       } catch (e) {
-        $('hBanner').innerHTML = `<div class="b-tag">No result</div><div class="b-title">We couldn’t map your canopy density</div><div class="b-sub">${esc(e.message)}</div>`;
-        $('hZones').hidden = true;
+        $('hBanner').innerHTML = `<div class="b-tag">No result</div><div class="b-title">We couldn’t count your palms</div><div class="b-sub">${esc(e.message)}</div>`;
+        $('hZones').hidden = true; $('hOpacityCard').hidden = true;
       } finally { if (healthInflight === key) healthInflight = null; }
     }
+
+    $('hOpacity').addEventListener('input', e => { if (zonesShown && zoneKind === 'health') zonesShown.setOpacity(+e.target.value); });
 
     // --- Water the farm gets ---
     let irrigation = { value: '', unit: 'mm' };   // water the farm gets per week, entered once
@@ -731,7 +867,7 @@
     const sgn = (v, n = 2) => (v === null || v === undefined) ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(n);
     function waterLoading() {
       $('wBanner').className = 'banner';
-      $('wBanner').innerHTML = '<div class="b-tag">Water stress</div><div class="b-title">Checking your farm…</div><div class="b-sub">This takes a few seconds.</div>';
+      $('wBanner').innerHTML = '<div class="b-tag">Irrigation</div><div class="b-title">Working out your irrigation…</div><div class="b-sub">This takes a few seconds.</div>';
       $('wResult').hidden = true;
     }
     function renderNumbers(d) {
@@ -748,60 +884,94 @@
           <div class="wd-bars">${bar(day(p.windows.previous_from) + ' to ' + day(p.windows.previous_to), p.previous, mx, '#9fb9a8', p.previous.toFixed(3))}${bar(day(p.windows.current_from) + ' to ' + day(p.windows.current_to), p.current, mx, p.declining ? '#8c510a' : '#2e7d4f', p.current.toFixed(3))}</div>
           <div class="wd-eq">Change = ${p.current.toFixed(3)} − ${p.previous.toFixed(3)} = <b>${sgn(p.change, 3)}</b> (drying if ${sgn(-s.drop, 2)} or lower) → <b>${p.declining ? 'drying' : 'not drying'}</b></div>`;
       }
-
       let s2, s3;
       if (!w) s2 = s3 = `<div class="note">${e(d.water_error || 'No weather result')}</div>`;
       else {
-        s2 = `<div class="wd-q">What does ET₀ mean?</div>
-          <div class="sm">ET₀ tells us how much water the weather would remove from a reference surface through evaporation and plant transpiration. Temperature, sunshine, wind and humidity all influence this water demand. The hotter, sunnier, windier and drier the weather, the higher ET₀ generally becomes.</div>
-          <div class="sm">Over the last ${w.days} days, ET₀ was <b>${num(w.et0_mm)} mm</b>, averaging approximately ${num(w.et0_per_day)} mm per day.</div>
-          <div class="wd-q">How much water does a date palm use?</div>
-          <div class="sm">To estimate date palm water consumption, we multiply ET₀ by the crop coefficient (Kc).</div>
-          <div class="sm">For this calculation, we use Kc = ${w.kc}, a reference mid-season value from FAO-56 for date palms.</div>
-          <div class="sm">This means the estimated crop evapotranspiration (ETc) is approximately ${Math.round(w.kc * 100)}% of ET₀.</div>
-          <div class="wd-eq">ETc = Kc × ET₀ = ${w.kc} × ${num(w.et0_mm)} = <b>${num(w.need_mm)} mm</b> needed</div>
-          <div class="sm">This is a reference starting value, not a measurement of actual water consumption on your farm. Actual water use can vary depending on palm canopy size, planting density, weather conditions and orchard management.</div>`;
-        if (!w.irrigation_entered) s3 = '<div class="note">No irrigation entered yet, so supply cannot be checked.</div>';
-        else {
-          const got = w.given_mm + w.rain_counted_mm, mx = Math.max(w.need_mm, got) * 1.05;
-          s3 = `<div class="sm">Irrigation ${num(w.irrigation_week_mm)} mm/week × ${w.days}/7 × ${w.efficiency} efficiency = ${num(w.given_mm)} mm. Rain counted (days of ${s.rain_min} mm or more, 80% of it) = ${num(w.rain_counted_mm)} mm.</div>
-            <div class="wd-bars">${bar('Need', w.need_mm, mx, '#9fb9a8', num(w.need_mm) + ' mm')}${bar('Received', got, mx, w.short ? '#F5B63B' : w.excess ? '#3B82C4' : '#2e7d4f', num(got) + ' mm')}</div>
-            <div class="wd-eq">Received − need = <b>${sgn(w.surplus_mm, 1)} mm</b> (${sgn(w.excess_pct, 0)}%). Short if ${s.deficit_pct}% or more below, more than needed if ${s.excess_pct}% or more above → <b>${w.short ? 'short' : w.excess ? 'more than needed' : 'about right'}</b></div>`;
+        const src = w.source === 'photo' ? 'the high-resolution photo' : 'Sentinel-2';
+        s2 = `<div class="sm">ET₀ is how much water the weather pulls out of a reference grass surface: the hotter, sunnier, windier and drier, the higher. Over the last ${w.days} days it averaged <b>${num(w.et0_per_day)} mm a day</b>.</div>
+          <div class="sm">A palm farm uses less than ET₀ because the crowns shade only part of the ground. We measure that share on ${src}, block by block (about ${w.blocks ? w.blocks.block_palms : 6} × ${w.blocks ? w.blocks.block_palms : 6} palms each). The numbers below are the farm average; each block is worked out the same way with its own canopy cover.</div>
+          <div class="wd-eq">Canopy cover FGC = <b>${Math.round(w.fgc * 100)}%</b><br>Light the palms catch LI = ${s.li_a} × ${num(w.fgc, 2)} − ${Math.abs(s.li_b)} = <b>${num(w.li, 2)}</b><br>Kc = ${s.kc_full} × LI = <b>${num(w.kc, 2)}</b><br>ETc = Kc × ET₀ = ${num(w.kc, 2)} × ${num(w.et0_week_mm)} = <b>${num(w.etc_week_mm)} mm a week</b></div>
+          <div class="sm">Method: Al-Muaini et al. 2019 (Agricultural Water Management 223), measured on date palm farms in the UAE.</div>`;
+        s3 = `<div class="wd-eq">Target = ${s.target_factor} × (ETc − rain that counts) = ${s.target_factor} × (${num(w.etc_week_mm)} − ${num(w.rain_week_mm)}) = <b>${num(w.target_week_mm)} mm a week</b></div>
+          <div class="sm">The extra 50% is a 25% safety margin and 25% to flush salt below the roots. For comparison, the full-canopy formula (Kc ${0.95}, 90% efficiency) would give ${num(w.fao_week_mm)} mm a week.</div>`;
+      }
+      const res = `<div class="wd-eq"><b>${e(d.title)}</b></div><div class="sm">${e(d.explanation)}</div>` +
+        (d.map ? `<div class="sm" style="margin-top:6px">Map: ${num(d.map.drying_ha)} ha (${num(d.map.drying_pct, 0)}% of the palms) dropped by ${s.drop.toFixed(2)} or more.</div>` : d.map_error ? `<div class="note">Map: ${e(d.map_error)}</div>` : '');
+      $('wdBody').innerHTML = step(1, 'Are the palms drying?', s1) + step(2, 'What the palms use', s2) + step(3, 'How much to give', s3) + step(4, 'Your result', res);
+    }
+    function waterGroup(d, farmBounds) {  // water blocks (amount on each), and the drying areas when there are any
+      const g = L.layerGroup(), imgs = [], wb = d.water && d.water.blocks;
+      if (wb) {
+        imgs.push(L.imageOverlay(wb.image, wb.bounds, { opacity, pane: 'indices' }));
+        for (const b of wb.blocks) {
+          const v = `${b.name}${b.check ? ' ⚠' : ''}<br><span style="font-size:15px">${b.litres_palm_day ? Math.round(b.litres_palm_day) + ' L' : litres(b.m3_week / 7)}</span>`;
+          g.addLayer(L.marker([b.lat, b.lon], { interactive: false, keyboard: false,
+            icon: L.divIcon({ className: 'blk-lbl' + (b.check ? ' chk' : ''), html: v, iconSize: [90, 34], iconAnchor: [45, 17] }) }));
         }
       }
-      const row = p && p.enough ? (p.declining ? 'drying' : 'stable') : null;
-      const col = w && w.irrigation_entered ? (w.short ? 'short' : w.excess ? 'excess' : 'ok') : null;
-      const lo = (1 - s.deficit_pct / 100).toFixed(2), hi = (1 + s.excess_pct / 100).toFixed(2), th = s.drop.toFixed(2);
-      const cell = (r, c, title, rule) => `<td${row === r && col === c ? ' class="hit"' : ''}><b>${title}</b><br><span class="sm">${rule}</span></td>`;
-      const dry = `ΔNDMI ≤ −${th}`, stb = `ΔNDMI > −${th}`;
-      const matrix = `<table class="wd-matrix"><tr><th rowspan="2">Plant response</th><th colspan="3">Water balance B = (R + I) ÷ ETc</th></tr>
-        <tr><th>Deficit<br><span class="sm">B ≤ ${lo}</span></th><th>Balanced<br><span class="sm">${lo} &lt; B &lt; ${hi}</span></th><th>Surplus<br><span class="sm">B ≥ ${hi}</span></th></tr>
-        <tr><th>Declining<br><span class="sm">ΔNDMI ≤ −${th}</span></th>${cell('drying', 'short', 'Palms are drying', 'stress likely: inspect, add water')}${cell('drying', 'ok', 'Palms are drying', 'non-water cause likely')}${cell('drying', 'excess', 'Palms are drying', 'check drainage, salinity, roots')}</tr>
-        <tr><th>Stable<br><span class="sm">ΔNDMI &gt; −${th}</span></th>${cell('stable', 'short', 'Water may be short', 'early warning')}${cell('stable', 'ok', 'Water looks enough', 'normal')}${cell('stable', 'excess', 'Water may be more than needed', 'possible over-irrigation')}</tr></table>
-        <div class="sm">R = rain that counts, I = irrigation × efficiency (what reaches the roots), ETc = Kc × ET₀. B is the share of the palms’ water need that was received. The highlighted cell is the rule that matched.</div>`;
-      const res = `<div class="wd-eq"><b>${e(d.title)}</b></div>` + (row === 'drying' && !col ? '<div class="sm">Palms are drying, but no irrigation is entered, so the water side is unknown.</div>' : '')
-        + (!row ? '<div class="sm">Not enough clear satellite photos to judge the plants yet, so no cell is highlighted.</div>' : (!col ? '<div class="sm">No irrigation entered yet, so only the plant row applies.</div>' : ''))
-        + matrix + (d.map ? `<div class="sm" style="margin-top:6px">Map: ${num(d.map.drying_ha)} ha (${num(d.map.drying_pct, 0)}% of the palms) dropped by ${s.drop.toFixed(2)} or more.</div>` : d.map_error ? `<div class="note">Map: ${e(d.map_error)}</div>` : '');
-      $('wdBody').innerHTML = step(1, 'Are the palms drying?', s1) + step(2, 'What the palms need', s2) + step(3, 'What they received', s3) + step(4, 'Your result', res);
+      if (d.map) imgs.push(L.imageOverlay(d.map.image, farmBounds, { opacity, pane: 'indices' }));
+      imgs.forEach(l => g.addLayer(l));
+      g.setOpacity = (o) => imgs.forEach(l => l.setOpacity(o));
+      return g;
     }
+    function blockAtHtml(ll) {           // "tap the map" on the Water stress tab: that block's numbers
+      if (!isFarmer() || farmerTab !== 'water') return '';
+      const d = waterCache.get(['w', $('dTo').value, boundaryKey()].join('|')), wb = d && d.water && d.water.blocks;
+      if (!wb) return '';
+      const k = gridValue(wb.block_grid, wb.bounds, ll, true);
+      if (k === null) return '';
+      const b = wb.blocks[k], src = wb.source === 'photo' ? 'photo' : 'Sentinel-2';
+      return `<b>${b.name}</b><div>${b.litres_palm_day ? `<b>${Math.round(b.litres_palm_day)} litres per palm a day</b><br>` : ''}${litres(b.m3_week / 7)} a day for the block<br>
+        About ${Math.round(b.palms)} palms on ${haText(b.area_m2 / 10000)} ha<br>Canopy cover ${Math.round(b.fgc * 100)}% (${src}) → Kc ${num(b.kc, 2)}</div>` +
+        (wb.source === 'photo' ? `<div class="sm" style="margin-top:6px">With Sentinel-2 instead: canopy ${Math.round(b.s2.fgc * 100)}%, ${b.s2.litres_palm_day ? Math.round(b.s2.litres_palm_day) + ' litres per palm a day' : litres(b.s2.m3_week / 7) + ' a day'}. Needs calibration.</div>` : '') +
+        (b.check ? `<div class="sm" style="margin-top:6px;color:#8a4500"><b>Check on the ground.</b> Sentinel-2 shows the canopy here is much smaller than in the same months of earlier years (${Math.round(b.s2.fgc * 100)}% now, about ${Math.round(b.fgc_s2_before * 100)}% before). The palms may be drying, cut or heavily pruned, or the photo may be out of date.</div>` : '');
+    }
+    const lowZoom = () => map.getContainer().classList.toggle('lowzoom', map.getZoom() < 17);
+    map.on('zoomend', lowZoom); lowZoom();
     function renderWater(d) {
-      $('wBanner').className = 'banner ' + WATER_BANNER[d.state];
-      $('wBanner').innerHTML = `<div class="b-tag">Water stress</div><div class="b-title">${esc(d.title)}</div><div class="b-sub">${esc(d.explanation)}</div>`;
-      setTile(d.state === 'unknown' ? '' : WATER_BANNER[d.state], { ok: 'Fine', short: 'Short', excess: 'Too much', drying: 'Drying', unknown: '–' }[d.state]);
-      $('wResult').innerHTML = `<div class="f-label">What to do</div><div class="b-sub" style="margin-top:4px">${esc(d.action)}</div>` +
-        (d.map_error ? `<div class="sm" style="margin-top:6px">Map: ${esc(d.map_error)}</div>` : '') +
-        (d.state === 'drying' && d.map ? `<div class="sm" style="margin-top:6px">Drying areas: about ${haText(d.map.drying_ha)} ha, ${Math.round(d.map.drying_pct)}% of your palms.</div>` : '');
+      const w = d.water, wb = w && w.blocks;
+      const perDay = w ? w.target_m3_week / 7 : null;
+      if (w) {
+        $('wBanner').className = 'banner';
+        $('wBanner').innerHTML = `<div class="b-tag">Irrigation this week</div>
+          <div class="b-title">${w.litres_palm_day ? `About ${Math.round(w.litres_palm_day)} L per palm a day` : `About ${litres(perDay)} a day`}</div>
+          <div class="b-sub">${w.litres_palm_day ? `That is about ${litres(perDay)} a day for your ${big(w.palms)} palms. ` : ''}Your farm is split into ${wb.n_blocks} irrigation blocks of about ${haText(wb.area_m2 / wb.n_blocks / 10000)} ha, about one valve zone each; each block gets its own amount.</div>`;
+        setTile('', w.litres_palm_day ? Math.round(w.litres_palm_day) + ' L/palm' : litres(perDay));
+      } else {
+        $('wBanner').className = 'banner';
+        $('wBanner').innerHTML = `<div class="b-tag">No result</div><div class="b-title">We couldn’t work out the irrigation</div><div class="b-sub">${esc(d.water_error || '')}</div>`;
+        setTile('', '–');
+      }
+      const checks = wb ? wb.blocks.filter(b => b.check) : [];
+      const lpd = (x) => x.litres_palm_day ? Math.round(x.litres_palm_day) : '–';
+      const src = wb && wb.source === 'photo' ? 'the high-resolution photo' : 'Sentinel-2';
+      $('wResult').innerHTML =
+        (d.state === 'drying' ? `<div class="note" style="margin-bottom:10px"><b>Palms are drying.</b> ${esc(d.explanation)}${d.map ? ` About ${haText(d.map.drying_ha)} ha, ${Math.round(d.map.drying_pct)}% of your palms.` : ''} ${esc(WATER_DRY_ACTION)}</div>` : '') +
+        (wb ? `<div class="f-label">Irrigation blocks</div>
+          <table class="yt"><tr><th>Block</th><th>Palms</th><th>Canopy</th><th>L per palm<br>a day</th><th>L a day<br>for block</th></tr>
+          ${wb.blocks.map(b => `<tr><td>${b.name}${b.check ? ' ⚠' : ''}</td><td>${Math.round(b.palms || b.palms_counted)}</td><td>${Math.round(b.fgc * 100)}%</td><td class="rec">${lpd(b)}</td><td>${big(Math.round(b.m3_week / 7 * 100) * 10)}</td></tr>`).join('')}
+          <tr class="tot"><td>Farm</td><td>${w.palms ? big(w.palms) : '–'}</td><td>${Math.round(w.fgc * 100)}%</td><td class="rec">${lpd(w)}</td><td>${big(Math.round(perDay * 100) * 10)}</td></tr></table>
+          <div class="sm" style="margin-top:6px">Tap a block on the map for its details.</div>
+          <details class="more"><summary>How is this worked out?</summary><div class="sm">
+            For each block we measure how much of the ground the palm crowns shade on ${src} (canopy cover). That gives the share of sunlight the palms catch, and so how much water they use compared with the weather's demand (ET₀ of the last ${w.days} days, about ${num(w.et0_per_day)} mm a day). We then add 50%: 25% safety margin and 25% to flush salt below the roots. Method: Al-Muaini et al. (2019), measured on date palm farms in the UAE.${wb.layout === 'strips' ? ' Your farm is long and narrow, so the blocks are strips.' : ''}</div></details>` : '') +
+        (checks.length ? `<div class="note" style="margin-top:10px;border-color:#ff8c00"><b>${checks.map(b => b.name).join(', ')}: check on the ground ⚠</b><br>Sentinel-2 shows the canopy is much smaller than in the same months of the last ${wb.check_years} years. The palms may be drying, cut or heavily pruned, or the photo may be out of date.</div>` : '') +
+        (wb && wb.source === 'photo' ? `<details class="more"><summary>Alternative: Sentinel-2 (needs calibration)</summary>
+          <table class="yt"><tr><th>Block</th><th>Canopy</th><th>L per palm<br>a day</th><th>L a day<br>for block</th></tr>
+          ${wb.blocks.map(b => `<tr><td>${b.name}</td><td>${Math.round(b.s2.fgc * 100)}%</td><td>${lpd(b.s2)}</td><td>${big(Math.round(b.s2.m3_week / 7 * 100) * 10)}</td></tr>`).join('')}
+          <tr class="tot"><td>Farm</td><td>${Math.round(w.s2_fgc * 100)}%</td><td>${w.s2_litres_palm_day ? Math.round(w.s2_litres_palm_day) : '–'}</td><td>${big(Math.round(w.s2_m3_week / 7 * 100) * 10)}</td></tr></table>
+          <div class="sm" style="margin-top:8px">From the Sentinel-2 photo of ${wb.s2_date ? niceDate(wb.s2_date) : niceDate(wb.s2_dates[0]) + ' to ' + niceDate(wb.s2_dates[1])}. Sentinel-2 is free, covers every farm and has a new photo every few days, so it can follow changes such as pruning. But its greenness (NDVI) is turned into canopy cover with a provisional line, FGC = ${wb.s2_fit.a} + ${wb.s2_fit.b} × NDVI, fitted to our photo measurements, not to the ground. Before it can replace the photo it needs calibration in the field, as the paper did: light interception (light-stick) and palm water use (sap flow) on a few farms.</div></details>` : '');
       $('wResult').hidden = false;
       if (farmerTab === 'water') $('fUpdated').textContent = 'Checked ' + niceDate(d.as_of);
       renderNumbers(d);
-      if (isFarmer() && farmerTab === 'water' && d.map) showMapOverlay({ image: d.map.image, zones: [] }, 'water');
+      if (isFarmer() && farmerTab === 'water' && (d.map || wb)) showMapOverlay(d, 'water');
     }
+    const WATER_DRY_ACTION = 'Walk the brown areas this week: check emitters and valves, uneven delivery, salty or waterlogged soil, pests such as red palm weevil, and recent pruning.';
     function setTile(cls, text) { $('fTileState').className = 's ' + cls; $('fTileState').textContent = text; }
     async function runWater(force) {
       if (!drawnItems.getLayers().length) return;
       await savePending; await boundaryReady();               // the server reads the saved outline and irrigation
       const bk = boundaryKey();
-      const key = ['w', $('dTo').value, bk, irrigation.value, irrigation.unit].join('|');
+      const key = ['w', $('dTo').value, bk].join('|');
       if (!force && waterCache.has(key)) { renderWater(waterCache.get(key)); return; }
       if (waterInflight === key) return;
       waterInflight = key;
@@ -812,6 +982,8 @@
         if (!r.ok) throw new Error(d.error || 'request failed (' + r.status + ')');
         if (bk !== boundaryKey()) return;                      // the outline changed while this loaded; a newer request is on its way
         waterCache.set(key, d);
+        if (farmerTab === 'farm' && !drawing) renderFarmInfo();
+        { const hd = healthCache.get(['h', boundaryKey()].join('|')); if (hd) renderHealth(hd); }
         if (waterCache.size > 10) waterCache.delete(waterCache.keys().next().value);
         renderWater(d);
       } catch (e) {
@@ -822,42 +994,126 @@
       } finally { if (waterInflight === key) waterInflight = null; }
     }
 
+    // palms on the farm: the irrigation blocks' number (touching crowns counted by area) once known, else the crowns found
+    function palmsAll(hd) { const wd = waterCache.get(['w', $('dTo').value, boundaryKey()].join('|')); return wd && wd.water && wd.water.palms ? wd.water.palms : hd.palms; }
+    // --- Year plan: irrigation month by month by four methods, and the saving ---
+    const yearCache = new Map();
+    let yearInflight = null;
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const Y_METHODS = [['fixed', 'Same all year'], ['fao', 'Full canopy'], ['photo', 'Your canopy'], ['s2', 'Sentinel-2*']];
+    function renderYear(d) {
+      const sv = d.saving;
+      const palms = d.palms && (d.palms.estimated || d.palms.counted || d.palms.expected);
+      const u = palms ? 'lpd' : 'l';      // litres per palm a day; litres a month if no palms were found
+      const conv = (mm, days) => u === 'l' ? mm * d.area_m2 : mm * d.area_m2 / palms / days;
+      const fmt = (v) => v === null || v === undefined ? '–' : big(Math.round(v));
+      if (sv) {
+        $('yBanner').className = 'banner ok';
+        $('yBanner').innerHTML = `<div class="b-tag">Yearly plan (expected)</div>
+          <div class="b-title">You could save about ${litresBig(sv.m3)} of water a year</div>
+          <div class="b-sub">That is ${Math.round(sv.pct)}% less than giving the same amount every day of the year. Worked out with the weather at your farm in ${d.year}, the last full year.</div>`;
+        $('fTileYearState').textContent = '−' + Math.round(sv.pct) + '%';
+      } else {
+        $('yBanner').className = 'banner';
+        $('yBanner').innerHTML = `<div class="b-tag">Yearly plan (expected)</div><div class="b-title">We could not measure your canopy</div><div class="b-sub">${esc(d.canopy.photo_error || d.canopy.s2_error || '')}</div>`;
+        $('fTileYearState').textContent = 'Table';
+      }
+      const cols = Y_METHODS.filter(([k]) => k in d.totals_mm);
+      const recK = sv ? sv.method : 's2';      // the method the app uses (highlighted)
+      let html = `<div class="tscroll"><table class="yt"><tr><th>${d.year}</th>${cols.map(([k, t]) => `<th class="${k === recK ? 'rec' : ''}">${t}</th>`).join('')}</tr>`;
+      for (const m of d.months) html += `<tr><td>${MONTHS[m.month - 1]}</td>${cols.map(([k]) => `<td class="${k === recK ? 'rec' : ''}">${fmt(conv(m.mm[k], m.days))}</td>`).join('')}</tr>`;
+      const ndays = d.months.reduce((a, m) => a + m.days, 0);
+      html += `<tr class="tot"><td>${u === 'lpd' ? 'Average' : 'Year'}</td>${cols.map(([k]) => `<td class="${k === recK ? 'rec' : ''}">${fmt(conv(d.totals_mm[k], ndays))}</td>`).join('')}</tr></table></div>`;
+      $('yTable').innerHTML = html;
+      const s = d.settings, cp = d.canopy.photo, cs = d.canopy.s2;
+      $('yNotes').innerHTML = `<div style="margin-top:6px">Your canopy (highlighted) is what Bustan recommends. *Sentinel-2 needs calibration.</div><details class="more"><summary>What do the columns mean?</summary><div style="margin-top:4px"><b>Same all year</b>: one setting every week, large enough for the hottest week of the full-canopy formula. This is how many farms irrigate.</div>
+        <div style="margin-top:4px"><b>Full canopy</b>: FAO Kc ${s.kc_fao} × ET₀, minus rain that counts, ÷ ${s.irrigation_efficiency} for losses. It assumes the crowns cover all the ground.</div>
+        <div style="margin-top:4px"><b>Your canopy</b>: ${s.target_factor} × Kc × ET₀ (minus rain that counts), with Kc = ${s.kc_full} × (${s.li_a} × canopy cover − ${Math.abs(s.li_b)}) (Al-Muaini et al. 2019).
+          ${cp ? `Photo: cover ${Math.round(cp.fgc * 100)}%, Kc ${num(cp.kc, 2)}.` : ''} ${cs ? `Sentinel-2: cover ${Math.round(cs.fgc * 100)}%, Kc ${num(cs.kc, 2)}.` : ''}</div>
+        ${palms ? `<div style="margin-top:4px">Litres per palm use about ${big(palms)} palms: the palms we counted, and where crowns touch, the crown area ÷ the space each palm has.</div>` : ''}
+        <div style="margin-top:4px"><b>Sentinel-2</b>: the same canopy method with canopy cover from Sentinel-2 greenness. It needs calibration on the ground before it can replace the photo.</div>
+        <div style="margin-top:4px">Weather: ${esc(d.source)}, ${d.year}, the last full calendar year.</div></details>`;
+      $('yTableCard').hidden = false;
+      if (farmerTab === 'year') $('fUpdated').textContent = 'Based on ' + d.year + ' weather';
+    }
+    async function runYear(force) {
+      if (!drawnItems.getLayers().length) return;
+      await boundaryReady();
+      const bk = boundaryKey(), key = ['y', bk].join('|');
+      if (!force && yearCache.has(key)) { renderYear(yearCache.get(key)); return; }
+      if (yearInflight === key) return;
+      yearInflight = key;
+      $('yBanner').className = 'banner';
+      $('yBanner').innerHTML = '<div class="b-tag">Yearly plan (expected)</div><div class="b-title">Working out the year…</div><div class="b-sub">This takes a few seconds.</div>';
+      $('yTableCard').hidden = true;
+      try {
+        const r = await fetch('/api/water-year');
+        if (r.status === 404) throw new Error('The server is running an older version. Restart server.py and reload this page.');
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'request failed (' + r.status + ')');
+        if (bk !== boundaryKey()) return;
+        yearCache.set(key, d);
+        if (farmerTab === 'farm' && !drawing) renderFarmInfo();
+        renderYear(d);
+      } catch (e) {
+        $('yBanner').innerHTML = `<div class="b-tag">No result</div><div class="b-title">We couldn’t work out the year</div><div class="b-sub">${esc(e.message)}</div>`;
+      } finally { if (yearInflight === key) yearInflight = null; }
+    }
+
     // --- First visit: draw the farm or try an example ---
     const EXAMPLE_FARM = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[
       [53.716578, 23.167152], [53.716825, 23.16735], [53.718445, 23.167636], [53.720516, 23.168001],
       [53.721009, 23.166107], [53.72293, 23.166541], [53.723391, 23.164647], [53.717415, 23.163592], [53.716578, 23.167152]]] } }] };
+    const EXAMPLES = [                    // 1: Saih Al Khair, 2: Al Thrwania (Al Dhafra), 3: Liwa
+      { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[53.783628, 23.363192], [53.784594, 23.36332], [53.7849, 23.361483], [53.783993, 23.361345], [53.783628, 23.363192]]] } }] },
+      { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[53.775828, 23.360887], [53.777722, 23.361232], [53.777888, 23.36039], [53.775995, 23.360055], [53.775828, 23.360887]]] } }] },
+      EXAMPLE_FARM];
     let drawHandler = null;
     function setSetupDrawing(on) {
       $('fSetupText').textContent = on
         ? 'Tap the corners of your farm on the map. Tap the first corner again to finish.'
         : 'Search for your farm on the map, then draw its outline. Or try an example farm to see how the app works.';
-      $('fDraw').hidden = on; $('fExample').hidden = on; $('fDrawCancel').hidden = !on;
+      $('fDraw').hidden = on; $('fDrawCancel').hidden = !on;
+      $('fExampleLabel').hidden = on; document.querySelectorAll('#fSetup .ex-btn').forEach(b => { b.hidden = on; });
+      $('fKeep').hidden = on || !choosingFarm;
     }
     $('fDraw').addEventListener('click', () => {
       drawHandler = new L.Draw.Polygon(map, { allowIntersection: false, showArea: false, shapeOptions: { color: '#ffd400' } });
       drawHandler.enable(); setSetupDrawing(true);
     });
     $('fDrawCancel').addEventListener('click', () => { if (drawHandler) drawHandler.disable(); setSetupDrawing(false); });
-    $('fExample').addEventListener('click', async () => {
-      showGeoJSON(EXAMPLE_FARM);
+    $('fChange').addEventListener('click', () => { choosingFarm = true; setSetupDrawing(false); syncFarmerState(false); });
+    $('fKeep').addEventListener('click', () => { choosingFarm = false; syncFarmerState(true); });
+    map.on(L.Draw.Event.CREATED, () => { if (choosingFarm) { choosingFarm = false; syncFarmerState(true); } });
+    document.querySelectorAll('.ex-btn').forEach(b => b.addEventListener('click', async () => {
+      choosingFarm = false; farmerTab = 'farm';
+      showGeoJSON(EXAMPLES[+b.dataset.example]);
       await save();
       syncFarmerState(true);
-    });
+    }));
 
     // Show the right farmer content for the current boundary: welcome card, or the tabs
+    let choosingFarm = false;            // "Change farm": the welcome card again, while the current farm stays until a new one is chosen
     function syncFarmerState(fit) {
       const has = drawnItems.getLayers().length > 0;
-      $('fSetup').hidden = has; $('fTabs').hidden = !has;
+      if (!has) choosingFarm = false;
+      $('fChange').hidden = !has || choosingFarm; $('fKeep').hidden = !has || !choosingFarm;
+      $('fSetup').hidden = has && !choosingFarm; $('fTabs').hidden = !has || choosingFarm;
+      if (has && choosingFarm) {
+        $('tabFarm').hidden = true; $('tabHealth').hidden = true; $('tabWater').hidden = true; $('tabYear').hidden = true;
+        hideZones(); $('fUpdated').textContent = 'Choose a farm';
+        return;
+      }
       if (has) clearSearchMarker();
       if (!has) {
-        $('tabFarm').hidden = true; $('tabHealth').hidden = true; $('tabWater').hidden = true;
+        $('tabFarm').hidden = true; $('tabHealth').hidden = true; $('tabWater').hidden = true; $('tabYear').hidden = true;
         hideZones();
         $('fUpdated').textContent = 'No farm boundary yet';
         return;
       }
       if (fit) map.fitBounds(drawnItems.getBounds(), { padding: [30, 30] });
       if (isFarmer()) applyTab();
-      else { $('tabFarm').hidden = true; $('tabHealth').hidden = true; $('tabWater').hidden = true; }
+      else { $('tabFarm').hidden = true; $('tabHealth').hidden = true; $('tabWater').hidden = true; $('tabYear').hidden = true; }
     }
 
     // --- Legend (bottom-left of the map) ---
@@ -871,12 +1127,20 @@
         box.hidden = false;
         if (document.body.classList.contains('farmer')) {
           if (zoneKind === 'water') {
-            box.innerHTML = '<b>Water stress</b><div class="zone" style="padding:3px 0"><span class="sw" style="background:#8c510a"></span><span>Drying compared with the 3 weeks before</span></div>';
+            const wb = zonesData && zonesData.water && zonesData.water.blocks;
+            box.innerHTML = '<b>Irrigation this week</b>' + (wb ? `<div class="sm">${wb.value === 'litres_palm_day' ? 'Litres per palm a day' : 'mm a week'}</div><div class="wramp"></div><div class="ramp-lbl"><span>${Math.round(wb.min)}</span><span>${Math.round(wb.max)}</span></div>` : '')
+              + (wb && wb.n_check ? '<div class="zone" style="padding:3px 0"><span class="sw" style="border:2px solid #ff8c00"></span><span>Check on the ground ⚠</span></div>' : '')
+              + (zonesData && zonesData.map ? '<div class="zone" style="padding:3px 0"><span class="sw" style="background:#8c510a"></span><span>Drying compared with the 3 weeks before</span></div>' : '');
             return;
           }
-          const title = 'Canopy density', nameOf = (z) => HEALTH[z.zone].name;
-          box.innerHTML = '<b>' + title + '</b>' + (zonesData ? zonesData.zones : []).map(z =>
-            `<div class="zone" style="padding:3px 0"><span class="sw" style="background:${z.color}${z.color.toLowerCase() === '#f5f5f5' ? ';border:1px solid #bbb' : ''}"></span><span>${nameOf(z)}</span></div>`).join('');
+          const line = (sw, t) => `<div class="zone" style="padding:3px 0">${sw}<span>${t}</span></div>`;
+          let html = '<b>Canopy cover</b>';
+          if (hOn.fgc || hOn.s2) html += `<div class="sm">Ground shaded (${hOn.fgc && hOn.s2 ? 'photo and Sentinel-2' : hOn.fgc ? 'photo' : 'Sentinel-2'})</div>` + rampHtml();
+          if (hOn.fgc) html += line('<span class="sw" style="background:rgba(255,140,0,.15);border:2px solid #ff8c00"></span>', 'Might benefit from pruning');
+          if (hOn.mask) html += line('<span class="sw" style="background:#9400d3"></span>', 'Palm crowns');
+          if (hOn.dots) html += line('<span class="sw" style="background:#fff;border:2px solid #141414;border-radius:50%"></span>', 'Counted palm');
+          box.innerHTML = html;
+          box.hidden = !(hOn.fgc || hOn.s2 || hOn.mask || hOn.dots);
           return;
         }
         box.hidden = true;

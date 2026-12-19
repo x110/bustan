@@ -23,6 +23,7 @@ import tifffile
 from dotenv import load_dotenv
 from PIL import Image
 from scipy import ndimage
+from PIL import ImageDraw
 from flask import Flask, Response, jsonify, request, send_from_directory
 
 load_dotenv(override=True)  # must run before the settings below are read
@@ -507,6 +508,303 @@ def zones():
     return jsonify(result)
 
 
+# ---------------- Palm crowns from high-resolution imagery ----------------
+# Esri World Imagery (the map's satellite layer), zoom 18: about 0.55 m per pixel here, so one crown is 100-250 pixels.
+# Crown pixels are green/teal and dark (sand and shadow on sand are grey-brown, tracks, roofs and water are pale), or, where the
+# photo is hazy, darker and at least as green as their surroundings (about 25 m around).
+# Palms are counted as the peaks of a smoothed "crown-ness" score at least CROWN_SEP_M apart: crowns are darkest at their centre.
+# The planting grid comes from the counted palms (the two most common neighbour directions and spacings); the grid times the
+# planted area gives the number of palms the farm would hold if every grid spot had one.
+# Fractional ground cover FGC = crown cover x (1 - light through the fronds); areas with local FGC above PRUNE_FGC are very
+# dense canopy where pruning fronds could lower water use (Al-Muaini et al. 2019, Agric. Water Manage. 223).
+CROWN_ZOOM = 18
+FROND_GAP = 0.125                # 10 to 15% of light passes through a crown
+PRUNE_FGC = 0.7
+PRUNE_WINDOW_PALMS = 3           # local FGC is measured over about 3 x 3 palms
+CROWN_TEAL, CROWN_DARK = 0.25, 110
+CROWN_SEP_M = 5.0
+CROWN_MAX_TILES = 400            # about 150 ha; larger outlines are refused
+FGC_BINS = [0.3, 0.5, PRUNE_FGC]                               # map classes: under 30%, 30-50%, 50-70%, over 70%
+FGC_COLORS = [(229, 245, 224), (161, 217, 155), (65, 171, 93), (0, 90, 50)]     # light to dark green
+MASK_COLOR = (148, 0, 211)       # palm crowns: purple
+ESRI_TILE = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+_crown_cache = {}
+_crown_centres = {}              # outline -> palm centres (row, col) in the crown frame
+_crown_masks = {}                # outline -> crown pixels inside the outline, in the crown frame
+
+
+def esri_tile(z, x, y):
+    """One imagery tile, saved under cache/esri so each is downloaded once."""
+    path = os.path.join(CACHE_DIR, "esri", str(z), str(x), f"{y}.jpg")
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return f.read()
+    r = requests.get(ESRI_TILE.format(z=z, x=x, y=y), timeout=30, headers={"User-Agent": "farm-map"})
+    r.raise_for_status()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(r.content)
+    return r.content
+
+
+def crown_map(ring):
+    """Crown overlay (crowns green, counted palms marked), its map bounds, the palm count and crown cover inside the outline."""
+    key = hashlib.sha256(json.dumps([ring, CROWN_ZOOM, CROWN_TEAL, CROWN_DARK, CROWN_SEP_M]).encode()).hexdigest()
+    if key in _crown_cache:
+        return _crown_cache[key]
+    Z, n = CROWN_ZOOM, 2 ** CROWN_ZOOM
+    def xy(lon, lat):
+        return (lon + 180) / 360 * n * 256, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n * 256
+    def lonlat(px, py):
+        return px / (n * 256) * 360 - 180, math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * py / (n * 256)))))
+    pts = np.array([xy(c[0], c[1]) for c in ring])
+    x0, y0 = np.floor(pts.min(0)).astype(int) - 2
+    x1, y1 = np.ceil(pts.max(0)).astype(int) + 2
+    tx0, ty0, tx1, ty1 = x0 // 256, y0 // 256, x1 // 256, y1 // 256
+    if (tx1 - tx0 + 1) * (ty1 - ty0 + 1) > CROWN_MAX_TILES:
+        raise ValueError("This farm is too large to count palms on (over about 150 ha). Draw a smaller block.")
+    mosaic = Image.new("RGB", ((tx1 - tx0 + 1) * 256, (ty1 - ty0 + 1) * 256))
+    for tx in range(tx0, tx1 + 1):
+        for ty in range(ty0, ty1 + 1):
+            mosaic.paste(Image.open(io.BytesIO(esri_tile(Z, tx, ty))).convert("RGB"), ((tx - tx0) * 256, (ty - ty0) * 256))
+    a = np.asarray(mosaic.crop((x0 - tx0 * 256, y0 - ty0 * 256, x1 - tx0 * 256, y1 - ty0 * 256))).astype("float32")
+    if a.size == 0 or float(a.std()) < 2:
+        raise ValueError("No high-resolution image is available for this farm.")
+    H, W = a.shape[:2]
+    poly = Image.new("1", (W, H), 0)
+    ImageDraw.Draw(poly).polygon([(float(px - x0), float(py - y0)) for px, py in pts], fill=1)
+    inside = np.asarray(poly, bool)
+    if inside.sum() < 50:
+        raise ValueError("The farm outline is too small to count palms.")
+    mpp = 156543.03392 * math.cos(math.radians(sum(c[1] for c in ring) / len(ring))) / n
+    R, G, B = a[..., 0], a[..., 1], a[..., 2]
+    bright = (R + G + B) / 3
+    teal = ((G + B) / 2 - R) / (R + G + B + 1) * 3
+    w = max(3, int(25 / mpp))
+    local = (bright < 0.9 * ndimage.uniform_filter(bright, w)) & (teal > ndimage.uniform_filter(teal, w) - 0.05) & (teal > 0.1) & (bright < 120)
+    crown = ndimage.binary_opening(((teal > CROWN_TEAL) & (bright < CROWN_DARK)) | local, iterations=1)
+    score = ndimage.gaussian_filter(np.clip(teal, 0, None) * np.clip(1 - bright / 140, 0, None), 1.2 / mpp)
+    sep_px = max(3, int(round(CROWN_SEP_M / mpp)))
+    peaks = (score == ndimage.maximum_filter(score, size=sep_px)) & ndimage.binary_erosion(crown, iterations=1) & inside
+    lab, palms = ndimage.label(peaks)
+    centres = ndimage.center_of_mass(peaks, lab, range(1, palms + 1)) if palms else []
+    cover = float(crown[inside].mean())
+    grid = planting_grid(np.array(centres) * mpp) if palms >= 12 else None
+    step_m = math.sqrt(grid["cell_m2"]) if grid else 7.5
+    planted = ndimage.binary_closing(ndimage.binary_dilation(crown & inside, iterations=max(1, int(step_m / 2 / mpp))),
+                                     iterations=max(1, int(step_m / mpp))) & inside
+    planted_m2 = float(planted.sum()) * mpp * mpp
+    expected = planted_m2 / grid["cell_m2"] if grid else None
+    # local FGC over about 3 x 3 palms, inside the outline only
+    win = max(3, int(PRUNE_WINDOW_PALMS * step_m / mpp)) | 1
+    inside_f = ndimage.uniform_filter(inside.astype("float32"), win)
+    local_fgc = ndimage.uniform_filter((crown & inside).astype("float32"), win) / np.maximum(inside_f, 1e-6) * (1 - FROND_GAP)
+    prune = (local_fgc > PRUNE_FGC) & planted
+    prune = ndimage.binary_opening(prune, iterations=max(1, int(step_m / 2 / mpp)))       # drop patches smaller than a palm or two
+    prune_m2 = float(prune.sum()) * mpp * mpp
+
+    mask = np.zeros((H, W, 4), np.uint8)                            # layer: palm crowns
+    mask[crown & inside] = (*MASK_COLOR, 200)
+    dots = np.zeros((H, W, 4), np.uint8)                            # layer: counted palms, white dot with a dark ring
+    for cy, cx in centres:
+        cy, cx = int(round(cy)), int(round(cx))
+        dots[max(0, cy - 2):cy + 3, max(0, cx - 2):cx + 3] = (20, 20, 20, 255)
+        dots[max(0, cy - 1):cy + 2, max(0, cx - 1):cx + 2] = (255, 255, 255, 255)
+    fgc_img = fgc_rgba(local_fgc, inside)                           # layer: canopy cover (FGC) over about 3 x 3 palms
+    edge = prune & ~ndimage.binary_erosion(prune, iterations=2)
+    fgc_img[edge] = (255, 140, 0, 255)                              # with an orange edge round areas that might benefit from pruning
+    west, north = lonlat(x0, y0)
+    east, south = lonlat(x1, y1)
+    area_ha = ring_area_m2(ring) / 10000
+    step = max(1, int(round(2 / mpp)))                              # FGC every ~2 m for "tap the map", in percent (-1 outside)
+    grid_pct = np.where(inside, np.round(local_fgc * 100), -1)[step // 2::step, step // 2::step].astype(int)
+    out = {"layers": {"mask": png_uri(mask), "dots": png_uri(dots), "fgc": png_uri(fgc_img)},
+           "fgc_grid": {"values": grid_pct.tolist(), "rows": int(grid_pct.shape[0]), "cols": int(grid_pct.shape[1]), "step_px": step, "height_px": H, "width_px": W},
+           "bounds": [[south, west], [north, east]], "palms": int(palms), "area_ha": area_ha,
+           "palms_per_ha": palms / area_ha if area_ha else None, "crown_cover": cover,
+           "fgc": cover * (1 - FROND_GAP), "grid": grid, "planted_ha": planted_m2 / 10000,
+           "expected_palms": int(round(expected)) if expected else None,
+           "prune_ha": prune_m2 / 10000, "prune_pct": 100 * prune_m2 / (planted_m2 or 1), "prune_fgc": PRUNE_FGC,
+           "m_per_pixel": mpp, "source": "Esri World Imagery"}
+    _crown_cache[key] = out
+    _crown_centres[json.dumps(ring)] = np.array(centres) if palms else np.zeros((0, 2))
+    _crown_masks[json.dumps(ring)] = crown & inside
+    return out
+
+
+def png_uri(rgba):
+    buf = io.BytesIO()
+    Image.fromarray(rgba, "RGBA").save(buf, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def fgc_rgba(fgc, shown, alpha=190):
+    """FGC map in FGC_BINS classes, green from light (open) to dark (dense); clear where shown is False."""
+    cls = np.digitize(fgc, FGC_BINS)
+    rgba = np.zeros((*fgc.shape, 4), np.uint8)
+    for i, col in enumerate(FGC_COLORS):
+        rgba[shown & (cls == i)] = (*col, alpha)
+    return rgba
+
+
+def planting_grid(c):
+    """Planting grid from palm centres in metres (y, x): the two most common neighbour directions and their spacings."""
+    from scipy.spatial import cKDTree
+    _, idx = cKDTree(c).query(c, k=5)
+    vec = (c[idx[:, 1:]] - c[:, None, :]).reshape(-1, 2)
+    length = np.hypot(vec[:, 0], vec[:, 1])
+    ang = np.degrees(np.arctan2(vec[:, 0], vec[:, 1])) % 180
+    ok = (length > 2) & (length < 15)
+    length, ang = length[ok], ang[ok]
+    if len(length) < 20:
+        return None
+    def apart(a, b):
+        d = np.abs(a - b) % 180
+        return np.minimum(d, 180 - d)
+    def peak(sel):
+        h, e = np.histogram(ang[sel], bins=36, range=(0, 180))
+        h = h + np.roll(h, 1) + np.roll(h, -1)
+        return (e[np.argmax(h)] + 2.5) % 180
+    a1 = peak(np.ones(len(ang), bool))
+    s1 = float(np.median(length[apart(ang, a1) < 12]))
+    far = apart(ang, a1) > 45
+    if far.sum() < 10:
+        return None
+    a2 = peak(far)
+    near2 = apart(ang, a2) < 12
+    if near2.sum() < 5:
+        return None
+    s2 = float(np.median(length[near2]))
+    between = float(apart(a1, a2))
+    cell = s1 * s2 * math.sin(math.radians(between))
+    return {"spacing_m": sorted([round(s1, 1), round(s2, 1)]), "angle_deg": round(between), "cell_m2": cell, "palms_per_ha": 10000 / cell,
+            "dir_deg": [float(a1), float(a2)], "step_m": [s1, s2]}
+
+
+@app.get("/api/crowns")
+def crowns():
+    features = read_boundary().get("features", [])
+    if not features:
+        return jsonify(error="Draw your farm boundary first."), 400
+    try:
+        return jsonify(crown_map(features[0]["geometry"]["coordinates"][0]))
+    except ValueError as e:
+        return jsonify(error=str(e)), 422
+    except Exception as e:
+        return jsonify(error=f"Could not get the high-resolution image: {e}"), 502
+
+
+# Canopy cover from Sentinel-2 (10 m pixels): greenness (NDVI) of the newest clear photo of the last S2_DAYS, turned into FGC with a
+# straight line fitted to FGC measured on the high-resolution photo, averaged over 30 m blocks on three Al Dhafra farms
+# (240 blocks, r = 0.77, typical error +/- 0.13). The line is the same for every farm.
+S2_DAYS = 60
+S2_FGC_A, S2_FGC_B = -0.06, 1.23           # FGC = A + B x NDVI
+S2_CHECK_PHOTOS = 5              # the newest photo is compared with up to 5 recent clear photos ...
+S2_ODD_NDVI = 0.08               # ... and skipped if its farm greenness is this far from their median
+S2_EVALSCRIPT = """//VERSION=3
+function setup() { return { input: ["B04", "B08", "SCL", "dataMask"], output: { bands: 2, sampleType: "FLOAT32" } }; }
+function evaluatePixel(s) {
+  const bad = [0, 1, 3, 8, 9, 10, 11].indexOf(s.SCL) >= 0;
+  const v = (s.B08 - s.B04) / (s.B08 + s.B04);
+  const ok = s.dataMask === 1 && !bad && isFinite(v);
+  return [ok ? v : 0, ok ? 1 : 0];
+}"""
+
+
+def s2_scenes(bbox, start, end):
+    """Sentinel-2 photos over a box between two dates, newest first: [(date, cloud cover % of the whole 110 km tile)]."""
+    key = ("scenes", tuple(round(v, 5) for v in bbox), str(start), str(end))
+    if key in _s2_scene_cache:
+        return _s2_scene_cache[key]
+    r = requests.post(PROVIDER["process"].replace("/process", "/catalog/1.0.0/search"), timeout=60,
+                      headers={"Authorization": f"Bearer {get_token()}"},
+                      json={"bbox": bbox, "datetime": f"{start}T00:00:00Z/{end}T23:59:59Z", "collections": ["sentinel-2-l2a"],
+                            "limit": 100, "fields": {"include": ["properties.datetime", "properties.eo:cloud_cover"], "exclude": []}})
+    r.raise_for_status()
+    out = sorted({(f["properties"]["datetime"][:10], float(f["properties"].get("eo:cloud_cover") or 0))
+                  for f in r.json().get("features", [])}, reverse=True)
+    _s2_scene_cache[key] = out
+    return out
+
+
+_s2_scene_cache = {}
+
+
+def s2_fgc(geometry, end=None):
+    """Canopy cover from the newest clear Sentinel-2 photo up to `end` (today by default), looking back S2_DAYS days."""
+    ring = geometry["coordinates"][0]
+    lons, lats = [c[0] for c in ring], [c[1] for c in ring]
+    west, east, south, north = min(lons), max(lons), min(lats), max(lats)
+    mid_lat = (north + south) / 2
+    width_m, height_m = (east - west) * 111320 * math.cos(math.radians(mid_lat)), (north - south) * 110540
+    w, h = max(1, round(width_m / 10)), max(1, round(height_m / 10))
+    end = end or date.today()
+    start = end - timedelta(days=S2_DAYS)
+    expected_px = ring_area_m2(ring) / 100
+
+    def fetch(a, b, order):
+        payload = {
+            "input": {
+                "bounds": {"bbox": [west, south, east, north], "geometry": geometry,
+                           "properties": {"crs": "http://www.opengis.net/def/crs/EPSG/0/4326"}},
+                "data": [{"type": "sentinel-2-l2a", "dataFilter": {
+                    "timeRange": {"from": f"{a}T00:00:00Z", "to": f"{b}T23:59:59Z"},
+                    "maxCloudCoverage": 30, "mosaickingOrder": order}}],
+            },
+            "output": {"width": w, "height": h, "responses": [{"identifier": "default", "format": {"type": "image/tiff"}}]},
+            "evalscript": S2_EVALSCRIPT,
+        }
+        arr = tifffile.imread(io.BytesIO(fetch_cached(payload, "tif")[0])).astype("float32")
+        if arr.ndim == 3 and arr.shape[0] == 2 and arr.shape[2] != 2:
+            arr = np.moveaxis(arr, 0, -1)
+        return arr[..., 0], arr[..., 1] > 0.5
+
+    photo_date, ndvi, ok = None, None, None
+    try:                                                              # newest photo that is clear over the whole farm and agrees with
+        clear = []                                                    # the photos before it (a faulty photo can read far too green)
+        for day, cloud in s2_scenes([west, south, east, north], start, end):
+            if cloud > 30:
+                continue
+            nd, good = fetch(day, day, "mostRecent")
+            if good.sum() >= 0.9 * expected_px:
+                clear.append((day, nd, good, float(nd[good].mean())))
+            if len(clear) >= S2_CHECK_PHOTOS:
+                break
+        if clear:
+            typical = float(np.median([c_[3] for c_ in clear]))
+            for day, nd, good, mean in clear:
+                if abs(mean - typical) <= S2_ODD_NDVI:
+                    photo_date, ndvi, ok = day, nd, good
+                    break
+    except Exception:
+        pass
+    if ndvi is None:                                                  # else the least cloudy pixels of the period
+        ndvi, ok = fetch(start, end, "leastCC")
+    if ok.sum() < 4:
+        raise ValueError("Not enough clear Sentinel-2 pixels over your farm in the last two months.")
+    fgc = np.clip(S2_FGC_A + S2_FGC_B * ndvi, 0, 1)
+    up = max(1, min(8, 800 // max(fgc.shape)))                      # enlarge without smoothing, so the 10 m pixels stay visible
+    img = fgc_rgba(np.kron(fgc, np.ones((up, up))), np.kron(ok, np.ones((up, up), bool)))
+    grid_pct = np.where(ok, np.round(fgc * 100), -1).astype(int)
+    return {"image": png_uri(img), "bounds": [[south, west], [north, east]], "fgc": float(fgc[ok].mean()),
+            "dense_pct": float(100 * (fgc[ok] > PRUNE_FGC).mean()), "pixels": int(ok.sum()), "pixel_m": 10,
+            "fgc_grid": {"values": grid_pct.tolist(), "rows": int(h), "cols": int(w)},
+            "date": photo_date, "date_from": photo_date or str(start), "date_to": photo_date or str(end), "fit": {"a": S2_FGC_A, "b": S2_FGC_B}}
+
+
+@app.get("/api/fgc-s2")
+def fgc_s2():
+    features = read_boundary().get("features", [])
+    if not features:
+        return jsonify(error="Draw your farm boundary first."), 400
+    try:
+        return jsonify(s2_fgc(features[0]["geometry"]))
+    except ValueError as e:
+        return jsonify(error=str(e)), 422
+    except Exception as e:
+        return jsonify(error=str(e)), 502
+
+
 # ---------------- Farm settings and weather (the water stress method is being redefined; nothing is calculated here now) ----------------
 SETTINGS_FILE = os.path.join(HERE, "farm_settings.json")   # the farm's weekly irrigation, entered once
 
@@ -574,10 +872,12 @@ def get_weather(lat, lon):
     return out
 
 
-# ================= Water stress (simple version) =================
+# ================= Water stress =================
 # Plants: NDMI of the farm, median of the latest 21 days minus median of the 21 days before. A fall of 0.03 or more = drying.
-# Water: what the palms use (Kc x ET0 over 14 days) against rain that counts and the irrigation the farmer entered.
-# Answer: drying -> "drying"; else short on water -> "short"; else "ok". The map shows the pixels that are drying.
+# Water: the canopy method (Al-Muaini et al. 2019, Agric. Water Manage. 223). Canopy cover FGC from the high-resolution photo
+# (Sentinel-2 when there is no photo) gives the light the palms intercept, LI = 0.82 x FGC - 0.09, and Kc = 0.95 x LI.
+# The palms use ETc = Kc x ET0; the irrigation target is 1.5 x ETc (25% safety margin and 25% to flush salt).
+# Answer: drying -> "drying"; plants stable -> "ok"; too few photos -> "unknown". The map shows the pixels that are drying.
 MIN_PIXELS = 9
 CUR_DAYS, GAP_DAYS = 21, 21
 MIN_PASSES = 2                   # each window needs this many clear passes, otherwise "not enough photos"
@@ -588,6 +888,247 @@ BALANCE_DAYS = 14
 DEFICIT_PCT = 15                 # supply this % or more below need = short
 EXCESS_PCT = 30                  # supply this % or more above need = more than needed (some surplus is normal: it flushes salt)
 RAIN_MIN, RAIN_EFF = 5, 0.8      # daily rain under 5 mm is ignored; above it 80% counts
+LI_A, LI_B = 0.82, -0.09         # light intercepted LI = A x FGC + B
+KC_FULL = 0.95                   # Kc = KC_FULL x LI
+TARGET_FACTOR = 1.5              # irrigation target = 1.5 x ETc
+YEAR_ARCHIVE = "https://archive-api.open-meteo.com/v1/archive"
+
+
+def canopy_kc(fgc):
+    li = min(1.0, max(0.0, LI_A * fgc + LI_B))
+    return {"fgc": fgc, "li": li, "kc": KC_FULL * li}
+
+
+def farm_canopy(ring, geometry):
+    """FGC for the water method: photo first, Sentinel-2 if the photo cannot be used. Also the palm count for litres per palm."""
+    try:
+        c = crown_map(ring)
+        palms = c["palms"] or c["expected_palms"]
+        return {**canopy_kc(c["fgc"]), "source": "photo", "palms": palms, "palms_counted": c["palms"], "palms_expected": c["expected_palms"]}
+    except Exception:
+        s = s2_fgc(geometry)
+        return {**canopy_kc(s["fgc"]), "source": "sentinel-2", "palms": None, "palms_counted": None, "palms_expected": None}
+
+
+BLOCK_HA = 0.5                   # ha: about one drip valve zone; the farm is split into blocks of about this size,
+BLOCKS_MIN, BLOCKS_MAX = 2, 16   # lined up with the planting rows (borders fall between palm rows), as near square as the farm allows
+BLOCK_FALLBACK_STEP = 7.5        # m: planting step assumed when no planting grid is found
+CHECK_DROP = 0.15                # a block whose canopy cover is this much below its best of the same months in the last CHECK_YEARS
+CHECK_YEARS = 3                  # years (each year shifted by the farm-wide change, so a different image does not count) is marked
+                                 # "check on the ground" and keeps that earlier cover for its water: drying palms must not get less water
+
+
+def farm_frame(ring, zoom=CROWN_ZOOM):
+    """The crown photo's pixel frame (Web Mercator, about 0.55 m) for an outline, without downloading the photo."""
+    n = 2 ** zoom
+    def xy(lon, lat):
+        return (lon + 180) / 360 * n * 256, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n * 256
+    def lonlat(px, py):
+        return px / (n * 256) * 360 - 180, np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * np.asarray(py, float) / (n * 256)))))
+    pts = np.array([xy(c[0], c[1]) for c in ring])
+    x0, y0 = np.floor(pts.min(0)).astype(int) - 2
+    x1, y1 = np.ceil(pts.max(0)).astype(int) + 2
+    W, H = int(x1 - x0), int(y1 - y0)
+    poly = Image.new("1", (W, H), 0)
+    ImageDraw.Draw(poly).polygon([(float(px - x0), float(py - y0)) for px, py in pts], fill=1)
+    mpp = 156543.03392 * math.cos(math.radians(sum(c[1] for c in ring) / len(ring))) / n
+    west, north = lonlat(x0, y0)
+    east, south = lonlat(x1, y1)
+    return {"x0": int(x0), "y0": int(y0), "W": W, "H": H, "inside": np.asarray(poly, bool), "mpp": mpp, "lonlat": lonlat,
+            "bounds": [[float(south), float(west)], [float(north), float(east)]]}
+
+
+def water_blocks(ring, geometry, wx_days, end, year_days=None):
+    """The farm as irrigation blocks of about BLOCK_HA each. Each block's water comes from its own canopy cover measured on the high-resolution photo,
+    as in Al-Muaini et al. (2019): FGC = crown area share x (1 - light through the fronds) -> LI -> Kc -> 1.5 x ETc.
+    Sentinel-2 canopy cover is worked out for each block too, as an alternative that still needs calibration on the ground."""
+    f = farm_frame(ring)
+    H, W, mpp, inside = f["H"], f["W"], f["mpp"], f["inside"]
+    grid, centres, crown = None, np.zeros((0, 2)), None
+    try:
+        c = crown_map(ring)
+        grid = c["grid"]
+        centres = _crown_centres.get(json.dumps(ring), centres)
+        crown = _crown_masks.get(json.dumps(ring))
+    except Exception:
+        pass
+    # row coordinates: steps along the two planting directions; whole numbers fall between palm rows
+    if grid and len(centres):
+        a1, a2 = (math.radians(a) for a in grid["dir_deg"])
+        s1, s2_ = grid["step_m"]
+        e1, e2 = np.array([math.cos(a1), math.sin(a1)]) * s1, np.array([math.cos(a2), math.sin(a2)]) * s2_
+        p0 = np.array([centres[0][1] + 0.5, centres[0][0] + 0.5]) * mpp
+        origin = p0 - 0.5 * (e1 + e2)
+        cell_m2 = grid["cell_m2"]
+    else:
+        e1, e2 = np.array([BLOCK_FALLBACK_STEP, 0.0]), np.array([0.0, BLOCK_FALLBACK_STEP])
+        origin, cell_m2 = np.zeros(2), None
+    inv = np.linalg.inv(np.column_stack([e1, e2]))
+    xs, ys = (np.arange(W) + 0.5) * mpp - origin[0], (np.arange(H) + 0.5) * mpp - origin[1]
+    u = inv[0, 0] * xs[None, :] + inv[0, 1] * ys[:, None]
+    v = inv[1, 0] * xs[None, :] + inv[1, 1] * ys[:, None]
+    U, V = u[inside], v[inside]
+    len_u = (U.max() - U.min()) * np.linalg.norm(e1)
+    len_v = (V.max() - V.min()) * np.linalg.norm(e2)
+    block = np.full((H, W), -1, int)
+    # how many blocks: about one per BLOCK_HA; split each side so the blocks come out near square
+    n_want = int(np.clip(round(inside.sum() * mpp * mpp / 10000 / BLOCK_HA), BLOCKS_MIN, BLOCKS_MAX))
+    best = None
+    for nu in range(1, n_want + 1):
+        nv = max(1, round(n_want / nu))
+        bu, bv = len_u / nu, len_v / nv
+        score = abs(math.log(bu / bv)) + 0.5 * abs(nu * nv - n_want)   # square blocks, close to the count wanted
+        if best is None or score < best[0]:
+            best = (score, nu, nv)
+    _, nu, nv = best
+    cuts_u = sorted({round(float(np.quantile(U, i / nu))) for i in range(1, nu)})
+    cuts_v = sorted({round(float(np.quantile(V, i / nv))) for i in range(1, nv)})
+    block[inside] = np.searchsorted(cuts_u, U, side="right") * (len(cuts_v) + 1) + np.searchsorted(cuts_v, V, side="right")
+    layout = "strips" if min(nu, nv) == 1 else f"{nu}x{nv}"
+    _, ids = np.unique(block[inside], return_inverse=True)
+    block[inside] = ids
+    nb = int(ids.max()) + 1
+    n_px = np.bincount(block[inside], minlength=nb)
+
+    # canopy cover from the photo (the paper's method)
+    if crown is not None:
+        crown_px = np.bincount(block[inside], weights=crown[inside].astype(float), minlength=nb)
+        fgc_photo = crown_px / n_px * (1 - FROND_GAP)
+    else:
+        crown_px, fgc_photo = None, None
+
+    # canopy cover from Sentinel-2 (alternative; the NDVI -> FGC line is provisional until calibrated on the ground)
+    s2 = s2_fgc(geometry)
+    (s_s, s_w), (s_n, s_e) = s2["bounds"]
+    vals = np.array(s2["fgc_grid"]["values"], float)
+    rows, cols = vals.shape
+    lon = f["lonlat"](f["x0"] + np.arange(W) + 0.5, 0)[0]
+    lat = f["lonlat"](0, f["y0"] + np.arange(H) + 0.5)[1]
+    ci = np.clip(np.floor((lon - s_w) / (s_e - s_w) * cols).astype(int), 0, cols - 1)
+    ri = np.clip(np.floor((s_n - lat) / (s_n - s_s) * rows).astype(int), 0, rows - 1)
+    fpix = vals[np.ix_(ri, ci)] / 100
+    good = inside & (fpix >= 0)
+    farm_s2 = float(fpix[good].mean()) if good.any() else s2["fgc"]
+    n_good = np.bincount(block[good], minlength=nb)
+    now_k = [float(v_) if n else farm_s2 for v_, n in zip(np.bincount(block[good], weights=fpix[good], minlength=nb) / np.maximum(n_good, 1), n_good)]
+    # change check: canopy now against the best of the same months in the last CHECK_YEARS years (each shifted by the farm-wide change)
+    base_k, shifts, earlier = [None] * nb, [], []
+    for yrs in range(1, CHECK_YEARS + 1):
+        try:
+            prev = s2_fgc(geometry, date.fromisoformat(s2["date_to"]) - timedelta(days=365 * yrs))
+        except Exception:
+            continue
+        pv = np.array(prev["fgc_grid"]["values"], float)
+        ppix = pv[np.ix_(np.clip(ri, 0, pv.shape[0] - 1), np.clip(ci, 0, pv.shape[1] - 1))] / 100
+        pgood = inside & (ppix >= 0)
+        n_prev = np.bincount(block[pgood], minlength=nb)
+        sum_prev = np.bincount(block[pgood], weights=ppix[pgood], minlength=nb)
+        then = [float(sum_prev[k] / n_prev[k]) if n_prev[k] else None for k in range(nb)]
+        d = [t - n_ for t, n_ in zip(then, now_k) if t is not None]
+        shift = float(np.median(d)) if d else 0.0
+        shifts.append(shift)
+        earlier.append([prev["date_from"], prev["date_to"]])
+        for k in range(nb):
+            if then[k] is not None:
+                base_k[k] = then[k] - shift if base_k[k] is None else max(base_k[k], then[k] - shift)
+
+    yy, xx = np.nonzero(inside)
+    cy = np.bincount(block[inside], weights=yy + 0.5, minlength=nb) / n_px
+    cx = np.bincount(block[inside], weights=xx + 0.5, minlength=nb) / n_px
+    counted = np.zeros(nb, int)
+    if len(centres):
+        r_, c_ = np.clip(np.round(centres[:, 0]).astype(int), 0, H - 1), np.clip(np.round(centres[:, 1]).astype(int), 0, W - 1)
+        ok = block[r_, c_] >= 0
+        counted = np.bincount(block[r_[ok], c_[ok]], minlength=nb)
+
+    wk = weekly_target(wx_days, end, canopy_kc(farm_s2))
+    et0_w, rain_w = wk["et0_week_mm"], wk["rain_week_mm"]
+    def rain_eff(r):
+        return RAIN_EFF * r if r >= RAIN_MIN else 0.0
+    def water(fgc, area, palms):
+        cm = canopy_kc(fgc)
+        mm_w = TARGET_FACTOR * max(0.0, cm["kc"] * et0_w - rain_w)
+        m3_w = mm_w * area / 1000
+        out = {"fgc": fgc, "li": cm["li"], "kc": cm["kc"], "target_week_mm": mm_w, "m3_week": m3_w,
+               "litres_palm_day": m3_w * 1000 / 7 / palms if palms else None}
+        if year_days:
+            out["year_m3"] = sum(TARGET_FACTOR * max(0.0, cm["kc"] * d["et0"] - rain_eff(d["rain"])) for d in year_days) * area / 1000
+        return out
+    source = "photo" if fgc_photo is not None else "sentinel-2"
+    total_px = float(n_px.sum())
+    expected = c["expected_palms"] if grid and c.get("expected_palms") else None
+    blocks = []
+    for k in range(nb):
+        area = float(n_px[k]) * mpp * mpp
+        # the palms we counted in this block: the farmer can check them as dots on the map
+        # where crowns touch they are counted as one, so a block holds at least its crown area / the space each palm has
+        by_area = crown_px[k] * mpp * mpp / cell_m2 if (cell_m2 and crown_px is not None) else 0
+        palms = int(round(max(counted[k], by_area))) or (expected * n_px[k] / total_px if expected else None)
+        main = water(float(fgc_photo[k]) if fgc_photo is not None else now_k[k], area, palms)
+        alt = water(now_k[k], area, palms)
+        lon_c, lat_c = f["lonlat"](f["x0"] + cx[k], f["y0"] + cy[k])
+        check = base_k[k] is not None and base_k[k] - now_k[k] > CHECK_DROP
+        blocks.append({"id": k, "name": f"Block {k + 1}", "lat": float(lat_c), "lon": float(lon_c), "area_m2": area,
+                       "palms": palms, "palms_counted": int(counted[k]), **main, "s2": alt,
+                       "fgc_s2_before": base_k[k], "check": bool(check)})
+
+    # picture: blocks shaded light to dark blue by the water they need, white borders, orange border where to check
+    key = "litres_palm_day" if all(b["litres_palm_day"] for b in blocks) else "target_week_mm"
+    vals_b = np.array([b[key] for b in blocks])
+    lo, hi = float(vals_b.min()), float(vals_b.max())
+    t = (vals_b - lo) / (hi - lo) if hi > lo else np.full(nb, 0.5)
+    c0, c1 = np.array([222, 235, 247]), np.array([8, 81, 156])
+    colours = (c0[None, :] + (c1 - c0)[None, :] * t[:, None]).astype(np.uint8)
+    rgba = np.zeros((H, W, 4), np.uint8)
+    rgba[inside, :3] = colours[block[inside]]
+    rgba[inside, 3] = 130
+    edge = np.zeros((H, W), bool)
+    edge[:, :-1] |= block[:, :-1] != block[:, 1:]
+    edge[:-1, :] |= block[:-1, :] != block[1:, :]
+    edge = ndimage.binary_dilation(edge, iterations=2) & inside
+    rgba[edge] = (255, 255, 255, 240)
+    flagged = np.isin(block, [b["id"] for b in blocks if b["check"]])
+    rgba[flagged & ~ndimage.binary_erosion(flagged, iterations=4)] = (255, 140, 0, 255)
+    step = max(1, int(round(3 / mpp)))
+    gid = block[step // 2::step, step // 2::step]
+    total_area = float(inside.sum()) * mpp * mpp
+    return {"image": png_uri(rgba), "bounds": f["bounds"], "blocks": blocks, "value": key, "min": lo, "max": hi,
+            "block_grid": {"values": gid.tolist(), "rows": int(gid.shape[0]), "cols": int(gid.shape[1]), "step_px": step, "height_px": H, "width_px": W},
+            "aligned": bool(grid and len(centres)), "layout": layout, "n_blocks": nb, "area_m2": total_area, "week": wk, "source": source,
+            "s2_dates": [s2["date_from"], s2["date_to"]], "s2_date": s2["date"], "s2_fit": s2["fit"], "earlier_dates": earlier,
+            "check_drop": CHECK_DROP, "check_years": CHECK_YEARS, "farm_shifts": shifts, "n_check": sum(b["check"] for b in blocks)}
+
+
+def weekly_target(wx_days, end, canopy):
+    """This week's irrigation target from the last BALANCE_DAYS of weather (ET0 and rain that counts)."""
+    days = [(end - timedelta(days=i)).isoformat() for i in range(BALANCE_DAYS)]
+    rows = [wx_days[d] for d in days if d in wx_days and wx_days[d]["et0"] is not None]
+    if len(rows) < 0.7 * BALANCE_DAYS:
+        raise ValueError("weather data is missing for these dates")
+    et0_day = sum(r["et0"] for r in rows) / len(rows)
+    rain_day = sum(RAIN_EFF * (r["rain"] or 0) for r in rows if (r["rain"] or 0) >= RAIN_MIN) / len(rows)
+    etc_day = canopy["kc"] * et0_day
+    target_day = TARGET_FACTOR * max(0.0, etc_day - rain_day)
+    return {"days": BALANCE_DAYS, "et0_per_day": et0_day, "et0_week_mm": et0_day * 7, "rain_week_mm": rain_day * 7,
+            "etc_week_mm": etc_day * 7, "target_week_mm": target_day * 7, "fao_week_mm": max(0.0, KC * et0_day - rain_day) * 7 / IRRIG_EFF,
+            **canopy}
+
+
+def year_weather(lat, lon, year):
+    """Daily ET0 and rain for one calendar year (Open-Meteo historical weather, ERA5), saved on disk."""
+    path = os.path.join(CACHE_DIR, f"wx_{year}_{lat:.2f}_{lon:.2f}.json")
+    if os.path.exists(path):
+        with open(path) as f:
+            return json.load(f)
+    r = requests.get(YEAR_ARCHIVE, timeout=60, params={
+        "latitude": round(lat, 3), "longitude": round(lon, 3), "start_date": f"{year}-01-01", "end_date": f"{year}-12-31",
+        "timezone": "Asia/Dubai", "daily": "et0_fao_evapotranspiration,precipitation_sum"})
+    r.raise_for_status()
+    d = r.json()["daily"]
+    out = [{"date": t, "et0": e or 0.0, "rain": p or 0.0} for t, e, p in zip(d["time"], d["et0_fao_evapotranspiration"], d["precipitation_sum"])]
+    with open(path, "w") as f:
+        json.dump(out, f)
+    return out
 
 # Statistical API: farm mean NDMI and NDVI per day, clouds/shadow/snow (SCL 3, 8, 9, 10, 11) and non-vegetated pixels excluded.
 STATS_EVALSCRIPT = """//VERSION=3
@@ -789,7 +1330,6 @@ def waterstress():
     ring = farm["geometry"]["coordinates"][0]
     lat, lon = sum(c[1] for c in ring) / len(ring), sum(c[0] for c in ring) / len(ring)
     area_m2 = ring_area_m2(ring)
-    irr_week = irrigation_mm_week(read_settings(), area_m2)
 
     plants, plants_error, water, water_error = None, None, None, None
     try:
@@ -797,43 +1337,28 @@ def waterstress():
     except Exception as e:
         plants_error = str(e)
     try:
-        water = water_balance(get_weather(lat, lon), end, irr_week)
+        wb = water_blocks(ring, farm["geometry"], get_weather(lat, lon), end)
+        bl, area_b = wb["blocks"], wb["area_m2"]
+        wavg = lambda k: sum(b[k] * b["area_m2"] for b in bl) / area_b
+        m3 = sum(b["m3_week"] for b in bl)
+        m3_s2 = sum(b["s2"]["m3_week"] for b in bl)
+        palms = sum(b["palms"] for b in bl) if all(b["palms"] for b in bl) else None
+        water = {**wb["week"], "fgc": wavg("fgc"), "li": wavg("li"), "kc": wavg("kc"), "source": wb["source"],
+                 "target_m3_week": m3, "target_week_mm": m3 / area_b * 1000, "palms": round(palms) if palms else None,
+                 "litres_palm_day": m3 * 1000 / 7 / palms if palms else None, "blocks": wb,
+                 "s2_m3_week": m3_s2, "s2_litres_palm_day": m3_s2 * 1000 / 7 / palms if palms else None,
+                 "s2_fgc": sum(b["s2"]["fgc"] * b["area_m2"] for b in bl) / area_b}
+        water["etc_week_mm"] = water["kc"] * water["et0_week_mm"]
     except Exception as e:
-        water_error = f"Could not get weather data: {e}"
+        water_error = f"Could not work out the water target: {e}"
 
     declining = plants["declining"] if plants else None
-    short = water.get("short") if water else None
-    has_irr = bool(water and water["irrigation_entered"])
-    if declining:
-        state = "drying"
-    elif declining is None:
-        state = "unknown"
-    elif not has_irr:
-        state = "unknown"
-    else:
-        state = "short" if short else "excess" if water.get("excess") else "ok"
-    title, color, explain, action = ANSWERS[state]
-    if state == "unknown":
-        if declining is None:
-            explain = "There are not enough clear satellite photos of your farm in the last weeks to see how the plants are doing."
-            action = "We will check again with the next clear photos."
-        else:
-            explain = "Plants look stable, but we do not know how much water your farm gets."
-            action = "Enter the water your farm gets each week to finish the check."
-    elif state == "drying":
-        if not has_irr:
-            action = "Inspect the brown areas first. Enter the water your farm gets each week to see if supply is short."
-        elif short:
-            explain += " Your farm also gets less water than the palms are likely using."
-            action = f"Inspect the brown areas first, within 2 days. Add about {water['add_mm_week']} mm per week ({water['add_mm_week'] * 10} m³ per hectare)."
-        else:
-            explain += (" Your farm also gets more water than the palms are likely using, so look for waterlogging, salt or root problems."
-                        if water.get("excess") else " Water supply looks enough on paper, so the cause may not be water.")
-            action = "Walk the brown areas this week. Check emitters and valves, uneven delivery, salty or waterlogged soil, pests such as red palm weevil, and recent pruning."
-    elif state == "short":
-        action = action.format(mm=water["add_mm_week"], m3=water["add_mm_week"] * 10)
-    elif state == "excess":
-        action = action.format(mm=water["cut_mm_week"], m3=water["cut_mm_week"] * 10)
+    state = "drying" if declining else "unknown" if declining is None else "ok"
+    title, color, explain, action = WATER_ANSWERS[state]
+    if water:
+        give = f"This week give about {water['target_week_mm']:.0f} mm ({water['target_m3_week']:.0f} m³ for your farm" + \
+               (f", about {water['litres_palm_day']:.0f} litres per palm a day)." if water.get("litres_palm_day") else ").")
+        action = give if state != "drying" else action + " " + give
 
     map_, map_error = None, None
     if declining:
@@ -860,9 +1385,79 @@ def waterstress():
     return jsonify(state=state, title=title, color=color, explanation=explain, action=action, area_ha=area_m2 / 10000,
                    plants=plants, plants_error=plants_error, water=water, water_error=water_error,
                    map=map_, map_error=map_error, as_of=str(end),
-                   settings={"drop": DROP, "kc": KC, "irrigation_efficiency": IRRIG_EFF, "balance_days": BALANCE_DAYS,
-                             "deficit_pct": DEFICIT_PCT, "excess_pct": EXCESS_PCT, "rain_min": RAIN_MIN, "rain_eff": RAIN_EFF,
+                   settings={"drop": DROP, "li_a": LI_A, "li_b": LI_B, "kc_full": KC_FULL, "target_factor": TARGET_FACTOR,
+                             "balance_days": BALANCE_DAYS, "rain_min": RAIN_MIN, "rain_eff": RAIN_EFF,
                              "current_days": CUR_DAYS, "gap_days": GAP_DAYS, "min_passes": MIN_PASSES, "veg_min": VEG_MIN})
+
+
+WATER_ANSWERS = {
+    "ok": ("Palms look stable", "#2E7D4F", "The leaves hold as much water as in the 3 weeks before.", ""),
+    "drying": ("Palms are drying", "#B3261E", "The plants are drying compared with the 3 weeks before. The brown areas on the map show where.",
+               "Walk the brown areas this week: check emitters and valves, uneven delivery, salty or waterlogged soil, pests such as red palm weevil, and recent pruning."),
+    "unknown": ("We need more photos", "#8A948D", "There are not enough clear satellite photos of your farm in the last weeks to see how the plants are doing.", ""),
+}
+
+
+@app.get("/api/water-year")
+def water_year():
+    """Irrigation month by month over the last full year, by four methods, and the saving of the canopy method."""
+    features = read_boundary().get("features", [])
+    if not features:
+        return jsonify(error="Draw your farm boundary first."), 400
+    geometry = features[0]["geometry"]
+    ring = geometry["coordinates"][0]
+    lat, lon = sum(c[1] for c in ring) / len(ring), sum(c[0] for c in ring) / len(ring)
+    area_m2 = ring_area_m2(ring)
+    year = date.today().year - 1
+    try:
+        days = year_weather(lat, lon, year)
+    except Exception as e:
+        return jsonify(error=f"Could not get the weather for {year}: {e}"), 502
+    photo, s2, photo_err, s2_err, palms = None, None, None, None, None
+    try:
+        c = crown_map(ring)
+        photo = canopy_kc(c["fgc"])
+        palms = {"counted": c["palms"], "expected": c["expected_palms"]}
+    except Exception as e:
+        photo_err = str(e)
+    if palms:
+        try:   # the same palm numbers as the irrigation blocks (touching crowns counted by area)
+            wb = water_blocks(ring, geometry, get_weather(lat, lon), end_date())
+            if all(b["palms"] for b in wb["blocks"]):
+                palms["estimated"] = int(round(sum(b["palms"] for b in wb["blocks"])))
+        except Exception:
+            pass
+    try:
+        s2 = canopy_kc(s2_fgc(geometry)["fgc"])
+    except Exception as e:
+        s2_err = str(e)
+
+    def rain_eff(r):
+        return RAIN_EFF * r if r >= RAIN_MIN else 0.0
+    fao = [max(0.0, KC * d["et0"] - rain_eff(d["rain"])) / IRRIG_EFF for d in days]
+    weeks = [sum(fao[i:i + 7]) for i in range(0, len(fao) - 6, 7)]
+    fixed_day = max(weeks) / 7                                   # one setting all year, sized for the hottest week
+    methods = {"fixed": [fixed_day] * len(days), "fao": fao}
+    for name, cm in (("photo", photo), ("s2", s2)):
+        if cm:
+            methods[name] = [TARGET_FACTOR * max(0.0, cm["kc"] * d["et0"] - rain_eff(d["rain"])) for d in days]
+    months = []
+    for m in range(1, 13):
+        idx = [i for i, d in enumerate(days) if int(d["date"][5:7]) == m]
+        months.append({"month": m, "days": len(idx), "et0_mm": sum(days[i]["et0"] for i in idx),
+                       "mm": {k: sum(v[i] for i in idx) for k, v in methods.items()}})
+    totals = {k: sum(v) for k, v in methods.items()}
+    best = "photo" if "photo" in totals else "s2" if "s2" in totals else None
+    saving = None
+    if best:
+        mm = totals["fixed"] - totals[best]
+        saving = {"method": best, "mm": mm, "m3": mm * area_m2 / 1000, "pct": 100 * mm / totals["fixed"] if totals["fixed"] else 0,
+                  "vs_fao_m3": (totals["fao"] - totals[best]) * area_m2 / 1000}
+    return jsonify(year=year, area_ha=area_m2 / 10000, area_m2=area_m2, months=months, totals_mm=totals, saving=saving,
+                   canopy={"photo": photo, "s2": s2, "photo_error": photo_err, "s2_error": s2_err}, palms=palms,
+                   settings={"kc_fao": KC, "irrigation_efficiency": IRRIG_EFF, "kc_full": KC_FULL, "li_a": LI_A, "li_b": LI_B,
+                             "target_factor": TARGET_FACTOR, "rain_min": RAIN_MIN, "rain_eff": RAIN_EFF},
+                   source="Open-Meteo historical weather (ERA5)")
 
 
 if __name__ == "__main__":
