@@ -23,5 +23,5 @@ The authors measured date palm water use with sap flow and light interception at
 ## What Bustan does differently
 
 - **Crowns found automatically.** The paper drew crown ellipses by hand. Bustan finds the crowns on a 0.5 m photo itself, counts the palms and measures the cover per irrigation block.
-- **Its own weather.** Bustan uses Open-Meteo ET₀ and rain for each farm, for the last 14 days and for 2025, not the paper's weather station data.
+- **Its own weather.** Bustan uses Open-Meteo ET₀ and rain for each farm, for the last 14 days and the last 12 complete months, not the paper's weather station data.
 - **A Sentinel-2 alternative.** Bustan adds canopy cover from Sentinel-2 NDVI, with a provisional line fitted to its own photo measurements. It is not from the paper, and needs calibration on the ground.

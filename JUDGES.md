@@ -30,10 +30,10 @@ Because no device has to be installed on the farm, any date palm farm in the UAE
 | Time | What the app shows |
 |---|---|
 | 0–12 s | Welcome: draw your farm or try an example |
-| 12–19 s | Farm summary: 1.9 ha, 279 palms, crowns over 74% of the ground, 174 L per palm a day this week, expected saving 50.1 million litres a year (63%) |
+| 12–19 s | Farm summary: 1.9 ha, 279 palms, crowns over 74% of the ground, 174 L per palm a day this week, expected saving 57.5 million litres a year (66%) |
 | 19–50 s | Canopy cover layers, one at a time: palm crowns, counted palms, canopy cover from the photo, canopy cover from Sentinel-2; then the pruning card: about 0.6 ha shades 70% or more |
 | 50–72 s | Irrigation: 16 blocks (4 × 4), 135 to 210 L per palm a day; tap a block; the method |
-| 72–78 s | Yearly plan: 2025 month by month, the same amount all year (779 L per palm a day) against Bustan (287 on average) |
+| 72–78 s | Yearly plan: December 2025 to November 2026 month by month, the same amount all year (849 L per palm a day) against Bustan (284 on average) |
 
 Stills: [canopy cover](docs/media/canopy-cover.webp), [palm crowns](docs/media/palm-crowns.webp), [pruning](docs/media/pruning.webp), [irrigation blocks](docs/media/irrigation-blocks.webp), [yearly plan](docs/media/yearly-plan.webp).
 
@@ -49,7 +49,7 @@ flowchart LR
 
     E["Esri World Imagery<br/>~0.5 m photo"] --> C["crown_map<br/>crown mask, palm count,<br/>planting grid, canopy cover"]
     S2["Sentinel-2 L2A<br/>Sentinel Hub / CDSE"] --> F["s2_fgc<br/>newest clear photo,<br/>faulty photos skipped,<br/>NDVI to canopy cover"]
-    W["Open-Meteo<br/>forecast + ERA5 archive"] --> T["ET₀ and rain<br/>last 14 days / year 2025"]
+    W["Open-Meteo<br/>forecast + ERA5 archive"] --> T["ET₀ and rain<br/>last 14 days / last 12 months"]
 
     S --> C
     S --> F
@@ -104,7 +104,7 @@ flowchart LR
    - The paper found farms whose crowns shade 70% of the ground or more, and suggests that pruning fronds more could lower water use without lowering the yield. Bustan maps the areas of each farm at 70% or more, over about 3 × 3 palms, and explains why and how to prune. The explanation is quoted from the study in [PAPER.md](PAPER.md).
    - See it: the **Canopy cover** tab, the "Pruning" card. Example 1 has about 0.6 ha.
 5. **A yearly plan and the saving.**
-   - Bustan works out the water month by month with last year's weather, and compares it with giving the same amount all year, sized for the hottest week. It shows the expected saving.
+   - Bustan works out the water month by month with the weather of the last 12 complete months, and compares it with giving the same amount all year, sized for the hottest week. It shows the expected saving.
    - Code: `water_year` ([app/server.py:1499](app/server.py#L1499)).
    - See it: the **Yearly plan** tab.
 
@@ -162,7 +162,7 @@ Neither tester is a farmer; testing with date palm farmers is still to come. Dur
 **Live, real data.** Nothing in the app is mocked:
 - **High-resolution photo:** fetched live from Esri World Imagery. Its capture date is not published by Esri, so the palms on it may be a few years old.
 - **Sentinel-2 photos:** fetched live through Sentinel Hub / Copernicus Data Space, with the date shown in the app.
-- **Weather:** fetched live from Open-Meteo. The past 60 days and forecast drive this week's water; the ERA5 archive for 2025 drives the yearly plan.
+- **Weather:** fetched live from Open-Meteo. The past 60 days and forecast drive this week's water; the ERA5 archive for the last 12 complete months (now December 2025 to November 2026) drives the yearly plan.
 - **Palm counts, crown cover, blocks and water amounts:** computed by the app on each farm.
 
 **Sample inputs:**

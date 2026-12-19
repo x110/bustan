@@ -171,7 +171,7 @@ with sync_playwright() as p:
     wait_and_cut(pg, "!document.querySelector('#yTableCard').hidden")
     pg.wait_for_timeout(900)
     y = text(pg, "#yBanner"); results["year_banner"] = y; results["year_table"] = text(pg, "#yTable")
-    caption(f"Month by month with last year's weather: about {first(r'save about (.+?) of water', y)} saved, "
+    caption(f"Month by month with the last 12 months' weather: about {first(r'save about (.+?) of water', y)} saved, "
             f"{first(r'That is (\d+%)', y)} less than one setting all year.")
     shot(pg, "10-yearly-plan")
     pg.wait_for_timeout(6500)

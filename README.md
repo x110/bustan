@@ -26,7 +26,7 @@ The method comes from field measurements on date palm farms in the UAE: Al-Muain
 | **My farm** | Size, palms, how much ground the crowns cover, water per palm this week, expected saving a year |
 | **Irrigation** | The farm in 4 × 4 blocks along the palm rows, each with its own litres per palm a day. Tap a block for its details |
 | **Canopy cover** | One map layer at a time: palm crowns, counted palms, canopy cover from the photo, canopy cover from Sentinel-2. Tap the map for the cover at a point. A **Pruning** card shows how much of the farm shades 70% or more, and why and how pruning old fronds might lower the water the palms need |
-| **Yearly plan (expected)** | Water month by month with last year's weather: the same amount all year against Bustan's amount for your canopy, and the expected saving |
+| **Yearly plan (expected)** | Water month by month with the weather of the last 12 complete months: the same amount all year against Bustan's amount for your canopy, and the expected saving |
 
 ## How the water is worked out
 
