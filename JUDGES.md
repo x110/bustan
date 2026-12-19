@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **Live app** | **LIVE_APP_URL** (open it in a browser; no install) |
+| **Live app** | Being hosted now; the link will appear here. Meanwhile, watch the video or [run it locally](#4-technical-notes-how-the-code-works-and-how-to-run-it) |
 | **Video of the app working** | [docs/media/bustan-demo.mp4](docs/media/bustan-demo.mp4) (76 s, recorded 19 Dec 2026, captioned) |
 | **Landing page** | https://x110.github.io/bustan/ |
 | **Run it yourself** | [How to run](#4-technical-notes-how-the-code-works-and-how-to-run-it) below |

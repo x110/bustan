@@ -128,6 +128,17 @@ footer .wrap { display: grid; gap: 6px; }
   .bar nav { display: none; }
   .hero .lede { max-width: 36ch; }
 }
+.btn { display: inline-block; padding: 13px 22px; border-radius: 999px; font: 700 17px var(--body); text-decoration: none; border: 2px solid var(--frond); }
+.btn.go { background: var(--frond); color: #fff; }
+.btn.go:hover { background: var(--frond-deep); border-color: var(--frond-deep); }
+.btn.alt { color: var(--frond); background: transparent; }
+.btn.alt:hover { background: #E6EEE6; }
+.fieldmap.wide { aspect-ratio: 16 / 9; }
+.real { margin-top: 36px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.real div { padding: 22px 24px; border-radius: 18px; background: var(--white); border: 1px solid var(--line); }
+.real h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.real ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 17px; display: grid; gap: 6px; }
+@media (max-width: 900px) { .real { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
@@ -140,9 +151,9 @@ footer .wrap { display: grid; gap: 6px; }
   </a>
   <nav aria-label="Page sections">
     <a href="#how">How it works</a>
-    <a href="#answers">The answers</a>
-    <a href="#worked">Show the working</a>
-    <a href="#data">Data</a>
+    <a href="#tabs">What you get</a>
+    <a href="#worked">The method</a>
+    <a href="#real">What is real</a>
   </nav>
 </header>
 
@@ -150,20 +161,22 @@ footer .wrap { display: grid; gap: 6px; }
 <section class="hero">
   <div class="wrap">
     <div>
-      <h1>Know when your palms need water.</h1>
-      <p class="lede">Draw your farm. Get one plain answer from satellite photos and weather, and a map of where to look.</p>
+      <h1>Water for every block of your palms.</h1>
+      <p class="lede">Draw your farm. Bustan counts your palms from space and tells you how many litres each block needs, this week and all year.</p>
       <div class="cta">
-        <span>Made for date palm farms in Liwa, Abu Dhabi.</span>
+        <a class="btn go" href="media/bustan-demo.mp4">Watch the video</a>
+        <a class="btn alt" href="https://github.com/x110/bustan/blob/main/JUDGES.md">For judges</a>
       </div>
+      <div class="cta" style="margin-top:14px"><span>Made for date palm farms in the UAE. No sensors to install.</span></div>
     </div>
     <figure style="margin:0">
       <div class="art">
         <video controls preload="metadata" playsinline poster="media/demo-poster.webp"
-               aria-label="Screen recording of Bustan: a 22 hectare date palm farm in Liwa, its canopy density map, the water stress answer changing with irrigation, and how the answer was worked out">
+          aria-label="Screen recording of Bustan on the Saih Al Khair farm: the farm summary, palm crowns and canopy cover, irrigation blocks with litres per palm a day, and the yearly plan">
           <source src="media/bustan-demo.mp4" type="video/mp4">
         </video>
       </div>
-      <figcaption class="shotcap">The real app on a 22 ha farm in Liwa, recorded 15 Dec 2026. 69 seconds, captioned.</figcaption>
+      <figcaption class="shotcap">The real app on Saih Al Khair, a 2 ha farm from the study our method comes from. Recorded 19 Dec 2026, 76 seconds, captioned.</figcaption>
     </figure>
   </div>
 </section>
@@ -171,35 +184,34 @@ footer .wrap { display: grid; gap: 6px; }
 <section class="s" id="how">
   <div class="wrap">
     <div class="kick">How it works</div>
-    <h2>Three steps, no spreadsheets.</h2>
+    <h2>Three steps, nothing to install.</h2>
     <ol class="steps">
       <li>
         <h3>Draw your farm</h3>
-        <p>Search for your farm on the satellite map and tap its corners. You get its size, edge length and centre point straight away.</p>
+        <p>Search for your farm on the satellite map and tap its corners. Or try one of three example farms.</p>
       </li>
       <li>
-        <h3>Enter your irrigation</h3>
-        <p>Type the water your farm gets in a normal week, in mm or m³. Change it and the answer updates.</p>
+        <h3>Bustan counts your palms</h3>
+        <p>On a 0.5 m satellite photo it finds every palm crown, counts the palms and measures how much ground they shade.</p>
       </li>
       <li>
-        <h3>Read one answer</h3>
-        <p>The app compares the latest satellite photos with earlier ones, checks the weather your palms faced, and tells you what to do.</p>
+        <h3>Water for each block</h3>
+        <p>Your farm is split into blocks of about half a hectare. Each gets its own amount, in litres per palm a day, from its own canopy and this week's weather.</p>
       </li>
     </ol>
   </div>
 </section>
 
-<section class="s band" id="answers">
+<section class="s band" id="tabs">
   <div class="wrap">
-    <div class="kick">The answers</div>
-    <h2>Every answer comes with something to do.</h2>
-    <p class="intro">Five possible answers, written the way you would say them to a neighbour.</p>
+    <div class="kick">What you get</div>
+    <h2>Four tabs, one plain answer each.</h2>
+    <p class="intro">Every number is worked out on your farm from live satellite photos and weather.</p>
     <div class="answers">
-      <div><i style="background:var(--ok)"></i><h3>Water looks enough</h3><p>Palms look stable and your farm gets about what they use. Keep your irrigation as it is.</p></div>
-      <div><i style="background:var(--short)"></i><h3>Water may be short</h3><p>Palms look fine so far, but your farm gets less water than they are likely using. Add water before the palms show it.</p></div>
-      <div><i style="background:var(--wet)"></i><h3>Water may be more than needed</h3><p>Palms look stable, but your farm gets more than they are likely using. You could reduce, keeping a little extra if you flush salt from the soil.</p></div>
-      <div><i style="background:var(--alert)"></i><h3>Palms are drying</h3><p>The canopy has dried compared with a few weeks ago. Brown areas on the map show where to inspect first.</p></div>
-      <div><i style="background:var(--unknown)"></i><h3>We need more information</h3><p>Not enough clear satellite photos yet, or no irrigation entered. It checks again with the next clear photos.</p></div>
+      <div><i style="background:#A8D3B1"></i><h3>My farm</h3><p>Size, palms, how much ground the crowns cover, water per palm this week and the expected saving over a year.</p></div>
+      <div><i style="background:#6BAED6"></i><h3>Irrigation</h3><p>Litres per palm a day for each block. A block is flagged “check on the ground” when its canopy has shrunk compared with the same months of earlier years.</p></div>
+      <div><i style="background:#41AB5D"></i><h3>Canopy cover</h3><p>Palm crowns, counted palms and canopy cover on the map, one layer at a time. Dense areas that might benefit from pruning are outlined.</p></div>
+      <div><i style="background:#E4D0A4"></i><h3>Yearly plan</h3><p>Water month by month with last year's weather, and the saving against giving the same amount all year.</p></div>
     </div>
   </div>
 </section>
@@ -207,83 +219,105 @@ footer .wrap { display: grid; gap: 6px; }
 <section class="s">
   <div class="wrap two">
     <div>
-      <div class="kick">Canopy density</div>
-      <h2>See how your canopy varies.</h2>
-      <p class="intro">Your farm is split into three groups, compared with the rest of your own farm. It is a map, not a score.</p>
-      <div class="zones">
-        <div><i style="background:#1B5E36"></i><p><b>Dense</b><span>The thickest canopy on your farm.</span></p></div>
-        <div><i style="background:#7DB256"></i><p><b>Medium</b><span>Close to your farm’s average.</span></p></div>
-        <div><i style="background:#E0CD96;box-shadow:inset 0 0 0 1px #B9A66A"></i><p><b>Sparse</b><span>Open ground between palms: wider spacing, young palms, pruning or bare patches.</span></p></div>
+      <div class="kick">Irrigation</div>
+      <h2>Each block gets its own water.</h2>
+      <p class="intro">Blocks follow the palm rows, so no border cuts through a palm. A block with a denser canopy uses more water per palm; a sparse one less.</p>
+      <div class="tablewrap" style="margin-top:26px">
+        <table class="m" style="min-width:0">
+          <tr><th>Block</th><th>Palms</th><th>Canopy</th><th>Litres per palm a day</th></tr>
+          <tr><td>Block 1 ⚠</td><td>62</td><td>53%</td><td><b>181</b></td></tr>
+          <tr><td>Block 2</td><td>38</td><td>40%</td><td><b>162</b></td></tr>
+          <tr><td>Block 3</td><td>76</td><td>64%</td><td><b>183</b></td></tr>
+          <tr><td>Block 4</td><td>66</td><td>63%</td><td><b>193</b></td></tr>
+        </table>
       </div>
+      <p class="m-cap">From the app: Saih Al Khair, week of 19 Dec 2026. Block 1 is flagged: Sentinel-2 shows its canopy smaller than in the same months of the last 3 years.</p>
     </div>
     <figure style="margin:0">
-      <div class="fieldmap"><img src="media/canopy-map.webp" width="1000" height="800"
-           alt="Satellite map of a date palm farm in Liwa, coloured dark green, light green and sand for dense, medium and sparse canopy"></div>
-      <figcaption class="shotcap">From the app: 7.6 ha dense, 8.8 ha medium and 6.9 ha sparse, photos from 16 Nov to 15 Dec 2026.</figcaption>
+      <div class="fieldmap wide"><img src="media/irrigation-blocks.webp" width="1280" height="720"
+        alt="The app's irrigation tab: a farm split into four blue blocks, each labelled with litres per palm a day"></div>
+      <figcaption class="shotcap">Tap a block for its palms, canopy cover and crop coefficient.</figcaption>
     </figure>
   </div>
 </section>
 
-<section class="s white" id="worked">
-  <div class="wrap">
-    <div class="kick">Show the working</div>
-    <h2>See how every answer was worked out.</h2>
-    <p class="intro">No black box. Open “Explain results” and the app walks you through it, with your own farm’s values.</p>
-    <div class="work">
-      <ol>
-        <li><b>Are the palms drying?</b><span>Satellite photos show how much water is in the leaves. The app compares the latest photos with earlier ones.</span></li>
-        <li><b>What the palms need</b><span>The weather decides how much water palms use. Hot, dry, windy days need more.</span></li>
-        <li><b>What they received</b><span>The irrigation you entered, plus the rain that reached the roots.</span></li>
-        <li><b>Your result</b><span>The state of the palms and the water they got are put side by side, and your result is highlighted.</span></li>
-      </ol>
-      <div>
-        <div class="tablewrap">
-          <table class="m">
-            <tr><th rowspan="2">Plant response</th><th colspan="3">Water balance B = (R + I) ÷ ETc</th></tr>
-            <tr><th>Deficit<small>B ≤ 0.85</small></th><th>Balanced<small>0.85 &lt; B &lt; 1.30</small></th><th>Surplus<small>B ≥ 1.30</small></th></tr>
-            <tr><th>Declining<small>ΔNDMI ≤ −0.03</small></th>
-              <td class="hit"><b>Palms are drying</b><span>stress likely: inspect, add water</span></td>
-              <td><b>Palms are drying</b><span>non-water cause likely</span></td>
-              <td><b>Palms are drying</b><span>check drainage, salinity, roots</span></td></tr>
-            <tr><th>Stable<small>ΔNDMI &gt; −0.03</small></th>
-              <td><b>Water may be short</b><span>early warning</span></td>
-              <td><b>Water looks enough</b><span>normal</span></td>
-              <td><b>Water may be more than needed</b><span>possible over-irrigation</span></td></tr>
-          </table>
-        </div>
-        <p class="m-cap">R = rain that counts, I = irrigation × efficiency (what reaches the roots), ETc = Kc × ET₀. B is the share of the palms’ water need that was received. In the app, the highlighted cell is the rule that matched your farm. Here it shows an example: palms drying, water in deficit.</p>
-      </div>
+<section class="s white">
+  <div class="wrap two">
+    <figure style="margin:0">
+      <div class="fieldmap wide"><img src="media/canopy-cover.webp" width="1280" height="720"
+        alt="The app's canopy cover tab: the farm shaded in greens by canopy cover, with dense areas outlined in orange"></div>
+      <figcaption class="shotcap">Canopy cover from the 0.5 m photo. Orange: shades more than 70%, might benefit from pruning.</figcaption>
+    </figure>
+    <div>
+      <div class="kick">Canopy cover</div>
+      <h2>Every palm, found from space.</h2>
+      <p class="intro">The study behind our method drew an ellipse around each palm crown by hand. Bustan finds the crowns on the photo, counts the palms and measures the shade they cast, for any farm in a minute.</p>
+      <p class="intro">Free Sentinel-2 photos give the same measure every few days at 10 m. They are shown beside the photo, and need calibration on the ground before they can replace it.</p>
     </div>
   </div>
 </section>
 
-<section class="s" id="data">
+<section class="s" id="worked">
   <div class="wrap">
-    <div class="kick">Built on public data</div>
-    <h2>Open satellites and open weather.</h2>
-    <div class="cols">
-      <div><h3>Sentinel-2 photos</h3><p>The public European satellite programme. Cloudy photos are left out.</p></div>
-      <div><h3>Open-Meteo weather</h3><p>Rain and the weather your palms faced, for your farm’s location.</p></div>
-      <div><h3>Date palm water use</h3><p>Standard reference values for mature date palms. A starting point, not a measurement of your farm.</p></div>
+    <div class="kick">The method</div>
+    <h2>Measured on UAE date palm farms.</h2>
+    <p class="intro">From Al-Muaini et al. (2019), <i>Agricultural Water Management</i> 223, who measured light interception and palm water use on date palm farms in the UAE.</p>
+    <div class="work">
+      <ol>
+        <li><b>How much ground the crowns shade</b><span>Crown cover on the photo, less the 12.5% of light that passes through the fronds.</span></li>
+        <li><b>How much light the palms catch</b><span>LI = 0.82 × shade − 0.09.</span></li>
+        <li><b>How much water they use</b><span>Kc = 0.95 × LI, times the weather's demand (ET₀) of the last 14 days.</span></li>
+        <li><b>How much to give</b><span>1.5 × the water they use, less the rain that counts: 25% safety margin and 25% to flush salt below the roots.</span></li>
+      </ol>
+      <figure style="margin:0">
+        <div class="fieldmap wide"><img src="media/yearly-plan.webp" width="1280" height="720"
+          alt="The app's yearly plan: litres per palm a day for each month of 2025 by four methods"></div>
+        <figcaption class="shotcap">Yearly plan for Saih Al Khair with the 2025 weather: 297 litres per palm a day on average with the canopy method, against 968 for one setting all year.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="s white" id="real">
+  <div class="wrap">
+    <div class="kick">What is real</div>
+    <h2>Live data, honest limits.</h2>
+    <div class="real">
+      <div>
+        <h3>Live in the app</h3>
+        <ul>
+          <li>High-resolution photo: Esri World Imagery, about 0.5 m.</li>
+          <li>Sentinel-2 photos, with their date shown.</li>
+          <li>Weather from Open-Meteo: the last 60 days, the forecast and the 2025 archive.</li>
+          <li>Palm counts, canopy cover, blocks and water: worked out on each farm.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Not yet measured on the ground</h3>
+        <ul>
+          <li>The coefficients come from the paper, not from your farm.</li>
+          <li>The Sentinel-2 line needs calibration in the field.</li>
+          <li>The saving compares with one setting all year, sized for the hottest week; your real saving depends on how you water today.</li>
+          <li>Esri does not publish the photo's date, so it may be a few years old.</li>
+        </ul>
+      </div>
     </div>
     <div class="limits">
-      <h3>What it does not do</h3>
+      <h3>A guide, not a replacement</h3>
       <ul>
-        <li>It is a guide to where to look and when to check your irrigation. It does not replace walking the farm.</li>
-        <li>It needs a few clear satellite photos. Without them it says so instead of guessing.</li>
-        <li>The weather comes from a model, not a rain gauge on your farm.</li>
-        <li>It treats your farm as one unit with the same crop.</li>
+        <li>It tells you how much to give each block and where to look. It does not replace walking the farm.</li>
+        <li>Example farms are outlines we drew on the map. Draw your own for your farm's numbers.</li>
+        <li>The app records the farm you try and the results shown, to improve Bustan. No names or IP addresses.</li>
       </ul>
     </div>
   </div>
 </section>
-
 </main>
 
 <footer>
   <div class="wrap">
-    <div>Bustan · date palm water monitoring for Liwa, Abu Dhabi.</div>
-    <div>Contains modified Copernicus Sentinel data. Weather data by Open-Meteo.com (CC BY 4.0). Date palm water use from FAO Irrigation and Drainage Paper 56.</div>
+    <div>Bustan · water for every block of date palms. <a href="https://github.com/x110/bustan">Source on GitHub</a> · <a href="https://github.com/x110/bustan/blob/main/JUDGES.md">JUDGES.md</a></div>
+    <div>Method: Al-Muaini et al. (2019), Agricultural Water Management 223. Imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics). Contains modified Copernicus Sentinel data. Weather data by Open-Meteo.com (CC BY 4.0).</div>
   </div>
 </footer>
 
