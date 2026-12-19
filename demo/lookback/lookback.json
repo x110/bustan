@@ -1,0 +1,1090 @@
+{
+ "made": "2026-12-17",
+ "farm": {
+  "features": [
+   {
+    "geometry": {
+     "coordinates": [
+      [
+       [
+        53.661947,
+        23.118802
+       ],
+       [
+        53.662033,
+        23.119039
+       ],
+       [
+        53.665413,
+        23.120292
+       ],
+       [
+        53.66685,
+        23.116917
+       ],
+       [
+        53.663363,
+        23.115625
+       ],
+       [
+        53.661947,
+        23.118802
+       ]
+      ]
+     ],
+     "type": "Polygon"
+    },
+    "properties": {},
+    "type": "Feature"
+   }
+  ],
+  "type": "FeatureCollection"
+ },
+ "settings": {
+  "irrigation_unit": "mm",
+  "irrigation_value": 30
+ },
+ "area_ha": 15.52705107421875,
+ "rows": [
+  {
+   "date": "2025-01-02",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 45.400499999999994,
+   "et0_mm_14d": 47.79,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": 18.94142134998515,
+   "ndmi_current": 0.1913,
+   "ndmi_previous": 0.17465,
+   "ndmi_change": 0.016649999999999998,
+   "clear_photos": [
+    3,
+    4
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-01-16",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 46.037,
+   "et0_mm_14d": 48.46,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": 17.296956795620915,
+   "ndmi_current": 0.20190000000000002,
+   "ndmi_previous": 0.1913,
+   "ndmi_change": 0.010600000000000026,
+   "clear_photos": [
+    2,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-01-30",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 53.504000000000005,
+   "et0_mm_14d": 56.32000000000001,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": 0.9270334928229573,
+   "ndmi_current": 0.1937,
+   "ndmi_previous": 0.2,
+   "ndmi_change": -0.0063,
+   "clear_photos": [
+    4,
+    3
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-02-13",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 59.432,
+   "et0_mm_14d": 62.56,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -9.139857315924086,
+   "ndmi_current": 0.178,
+   "ndmi_previous": 0.2038,
+   "ndmi_change": -0.025800000000000017,
+   "clear_photos": [
+    4,
+    3
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-02-27",
+   "state": "unknown",
+   "title": "We need more information",
+   "action": "We will check again with the next clear photos.",
+   "need_mm_14d": 69.5115,
+   "et0_mm_14d": 73.17,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -22.315012623810446,
+   "ndmi_current": 0.1245,
+   "ndmi_previous": 0.1855,
+   "ndmi_change": null,
+   "clear_photos": [
+    1,
+    4
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-03-13",
+   "state": "drying",
+   "title": "Palms are drying",
+   "action": "Inspect the brown areas first, within 2 days. Add about 15 mm a week (about 2300 m\u00b3 a week on this farm).",
+   "need_mm_14d": 82.517,
+   "et0_mm_14d": 86.86,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -34.5589393700692,
+   "ndmi_current": 0.1198,
+   "ndmi_previous": 0.15595,
+   "ndmi_change": -0.03615,
+   "clear_photos": [
+    2,
+    2
+   ],
+   "drying_ha": 12.237908796829457,
+   "errors": []
+  },
+  {
+   "date": "2025-03-27",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 39% less water than they used. Add about 15 mm a week (about 2300 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 88.4545,
+   "et0_mm_14d": 93.11,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -38.95166441503824,
+   "ndmi_current": 0.15685,
+   "ndmi_previous": 0.1198,
+   "ndmi_change": 0.037049999999999986,
+   "clear_photos": [
+    4,
+    2
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-04-10",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 48% less water than they used. Add about 25 mm a week (about 3900 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 103.22699999999999,
+   "et0_mm_14d": 108.66,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -47.688104856287595,
+   "ndmi_current": 0.1525,
+   "ndmi_previous": 0.14945,
+   "ndmi_change": 0.003049999999999997,
+   "clear_photos": [
+    6,
+    4
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-04-24",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 54% less water than they used. Add about 30 mm a week (about 4700 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 116.71699999999998,
+   "et0_mm_14d": 122.85999999999999,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -53.73424608240445,
+   "ndmi_current": 0.146,
+   "ndmi_previous": 0.155,
+   "ndmi_change": -0.009000000000000008,
+   "clear_photos": [
+    4,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-05-08",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 55% less water than they used. Add about 35 mm a week (about 5400 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 121.08699999999999,
+   "et0_mm_14d": 127.46,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -55.403965743638864,
+   "ndmi_current": 0.1249,
+   "ndmi_previous": 0.146,
+   "ndmi_change": -0.021099999999999994,
+   "clear_photos": [
+    4,
+    4
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-05-22",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 57% less water than they used. Add about 35 mm a week (about 5400 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 125.91299999999998,
+   "et0_mm_14d": 132.54,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -57.11324485954587,
+   "ndmi_current": 0.1096,
+   "ndmi_previous": 0.1299,
+   "ndmi_change": -0.020299999999999985,
+   "clear_photos": [
+    5,
+    3
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-06-05",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 63% less water than they used. Add about 45 mm a week (about 7000 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 145.2265,
+   "et0_mm_14d": 152.87,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -62.81670356305494,
+   "ndmi_current": 0.1048,
+   "ndmi_previous": 0.1299,
+   "ndmi_change": -0.025099999999999983,
+   "clear_photos": [
+    5,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-06-19",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 57% less water than they used. Add about 35 mm a week (about 5400 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 124.87749999999998,
+   "et0_mm_14d": 131.45,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -56.757622470020614,
+   "ndmi_current": 0.12145,
+   "ndmi_previous": 0.1048,
+   "ndmi_change": 0.016649999999999998,
+   "clear_photos": [
+    6,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-07-03",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 62% less water than they used. Add about 45 mm a week (about 7000 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 143.4785,
+   "et0_mm_14d": 151.03,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -62.36369909080455,
+   "ndmi_current": 0.10295,
+   "ndmi_previous": 0.1127,
+   "ndmi_change": -0.009749999999999995,
+   "clear_photos": [
+    4,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-07-17",
+   "state": "drying",
+   "title": "Palms are drying",
+   "action": "Inspect the brown areas first, within 2 days. Add about 35 mm a week (about 5400 m\u00b3 a week on this farm).",
+   "need_mm_14d": 128.8105,
+   "et0_mm_14d": 135.59,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -58.0779517197744,
+   "ndmi_current": 0.09065000000000001,
+   "ndmi_previous": 0.1302,
+   "ndmi_change": -0.03955,
+   "clear_photos": [
+    4,
+    5
+   ],
+   "drying_ha": 10.621293802507346,
+   "errors": []
+  },
+  {
+   "date": "2025-07-31",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 55% less water than they used. Add about 35 mm a week (about 5400 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 120.0325,
+   "et0_mm_14d": 126.35000000000001,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -55.01218420011247,
+   "ndmi_current": 0.0868,
+   "ndmi_previous": 0.0938,
+   "ndmi_change": -0.006999999999999992,
+   "clear_photos": [
+    5,
+    3
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-08-14",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 54% less water than they used. Add about 30 mm a week (about 4700 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 117.34400000000001,
+   "et0_mm_14d": 123.52000000000001,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -53.981456231251705,
+   "ndmi_current": 0.0847,
+   "ndmi_previous": 0.0939,
+   "ndmi_change": -0.0092,
+   "clear_photos": [
+    5,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-08-28",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 54% less water than they used. Add about 30 mm a week (about 4700 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 116.46999999999998,
+   "et0_mm_14d": 122.6,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -53.63612947540138,
+   "ndmi_current": 0.0994,
+   "ndmi_previous": 0.0836,
+   "ndmi_change": 0.01580000000000001,
+   "clear_photos": [
+    5,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-09-11",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 51% less water than they used. Add about 30 mm a week (about 4700 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 110.846,
+   "et0_mm_14d": 116.68,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -51.28376305865796,
+   "ndmi_current": 0.0994,
+   "ndmi_previous": 0.0847,
+   "ndmi_change": 0.014700000000000005,
+   "clear_photos": [
+    3,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-09-25",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 45% less water than they used. Add about 20 mm a week (about 3100 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 97.4605,
+   "et0_mm_14d": 102.59,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -44.592937651664,
+   "ndmi_current": 0.11710000000000001,
+   "ndmi_previous": 0.091,
+   "ndmi_change": 0.026100000000000012,
+   "clear_photos": [
+    4,
+    4
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-10-09",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 44% less water than they used. Add about 20 mm a week (about 3100 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 96.78599999999999,
+   "et0_mm_14d": 101.88,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -44.2068067695741,
+   "ndmi_current": 0.1382,
+   "ndmi_previous": 0.1147,
+   "ndmi_change": 0.023499999999999993,
+   "clear_photos": [
+    5,
+    4
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-10-23",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 32% less water than they used. Add about 15 mm a week (about 2300 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 79.5435,
+   "et0_mm_14d": 83.73,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -32.112617624318766,
+   "ndmi_current": 0.1403,
+   "ndmi_previous": 0.1187,
+   "ndmi_change": 0.021600000000000008,
+   "clear_photos": [
+    5,
+    6
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-11-06",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 24% less water than they used. Add about 10 mm a week (about 1600 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 71.079,
+   "et0_mm_14d": 74.82,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -24.028193981344696,
+   "ndmi_current": 0.155,
+   "ndmi_previous": 0.1382,
+   "ndmi_change": 0.01680000000000001,
+   "clear_photos": [
+    6,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-11-20",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 61.588499999999996,
+   "et0_mm_14d": 64.83,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -12.321293748021136,
+   "ndmi_current": 0.1678,
+   "ndmi_previous": 0.151,
+   "ndmi_change": 0.01680000000000001,
+   "clear_photos": [
+    4,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-12-04",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 54.2545,
+   "et0_mm_14d": 57.11000000000001,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -0.46908551364402984,
+   "ndmi_current": 0.188,
+   "ndmi_previous": 0.16970000000000002,
+   "ndmi_change": 0.018299999999999983,
+   "clear_photos": [
+    4,
+    6
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2025-12-18",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 52.7155,
+   "et0_mm_14d": 55.49,
+   "rain_counted_mm": 12.48,
+   "reached_palms_mm_14d": 66.48,
+   "balance_pct": 26.11091614420806,
+   "ndmi_current": 0.1939,
+   "ndmi_previous": 0.1874,
+   "ndmi_change": 0.006499999999999978,
+   "clear_photos": [
+    3,
+    4
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-01-01",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 46.74,
+   "et0_mm_14d": 49.2,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": 15.532734274711162,
+   "ndmi_current": 0.2249,
+   "ndmi_previous": 0.1939,
+   "ndmi_change": 0.031,
+   "clear_photos": [
+    4,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-01-15",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 46.55949999999999,
+   "et0_mm_14d": 49.01,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": 15.98062693972231,
+   "ndmi_current": 0.218,
+   "ndmi_previous": 0.2227,
+   "ndmi_change": -0.00470000000000001,
+   "clear_photos": [
+    6,
+    3
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-01-29",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 50.767999999999994,
+   "et0_mm_14d": 53.44,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": 6.366214938543978,
+   "ndmi_current": 0.2127,
+   "ndmi_previous": 0.2267,
+   "ndmi_change": -0.014000000000000012,
+   "clear_photos": [
+    4,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-02-12",
+   "state": "drying",
+   "title": "Palms are drying",
+   "action": "Walk the brown areas this week. Check emitters and valves, uneven delivery, salty or waterlogged soil, pests such as red palm weevil, and recent pruning.",
+   "need_mm_14d": 60.097,
+   "et0_mm_14d": 63.260000000000005,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -10.145265154666625,
+   "ndmi_current": 0.1783,
+   "ndmi_previous": 0.2166,
+   "ndmi_change": -0.0383,
+   "clear_photos": [
+    3,
+    5
+   ],
+   "drying_ha": 12.095098284963546,
+   "errors": []
+  },
+  {
+   "date": "2026-02-26",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 25% less water than they used. Add about 10 mm a week (about 1600 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 71.535,
+   "et0_mm_14d": 75.3,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -24.512476410148874,
+   "ndmi_current": 0.18619999999999998,
+   "ndmi_previous": 0.1783,
+   "ndmi_change": 0.00789999999999999,
+   "clear_photos": [
+    4,
+    3
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-03-12",
+   "state": "drying",
+   "title": "Palms are drying",
+   "action": "Inspect the brown areas first, within 2 days. Add about 15 mm a week (about 2300 m\u00b3 a week on this farm).",
+   "need_mm_14d": 82.897,
+   "et0_mm_14d": 87.26,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -34.85892131198958,
+   "ndmi_current": 0.1474,
+   "ndmi_previous": 0.1783,
+   "ndmi_change": -0.030899999999999983,
+   "clear_photos": [
+    3,
+    5
+   ],
+   "drying_ha": 6.001849778684682,
+   "errors": []
+  },
+  {
+   "date": "2026-03-26",
+   "state": "drying",
+   "title": "Palms are drying",
+   "action": "Walk the brown areas this week. Check emitters and valves, uneven delivery, salty or waterlogged soil, pests such as red palm weevil, and recent pruning.",
+   "need_mm_14d": 80.1515,
+   "et0_mm_14d": 84.37,
+   "rain_counted_mm": 27.520000000000003,
+   "reached_palms_mm_14d": 81.52000000000001,
+   "balance_pct": 1.7073916271061733,
+   "ndmi_current": 0.15575,
+   "ndmi_previous": 0.18619999999999998,
+   "ndmi_change": -0.030449999999999977,
+   "clear_photos": [
+    2,
+    4
+   ],
+   "drying_ha": 0.0,
+   "errors": []
+  },
+  {
+   "date": "2026-04-09",
+   "state": "drying",
+   "title": "Palms are drying",
+   "action": "Inspect the brown areas first, within 2 days. Add about 5 mm a week (about 780 m\u00b3 a week on this farm).",
+   "need_mm_14d": 87.077,
+   "et0_mm_14d": 91.66,
+   "rain_counted_mm": 19.28,
+   "reached_palms_mm_14d": 73.28,
+   "balance_pct": -15.844597310426403,
+   "ndmi_current": 0.11395,
+   "ndmi_previous": 0.1474,
+   "ndmi_change": -0.03345000000000001,
+   "clear_photos": [
+    2,
+    3
+   ],
+   "drying_ha": 8.292530389013892,
+   "errors": []
+  },
+  {
+   "date": "2026-04-23",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 36% less water than they used. Add about 15 mm a week (about 2300 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 93.66999999999999,
+   "et0_mm_14d": 98.6,
+   "rain_counted_mm": 5.6000000000000005,
+   "reached_palms_mm_14d": 59.6,
+   "balance_pct": -36.37237108999679,
+   "ndmi_current": 0.122,
+   "ndmi_previous": 0.13035,
+   "ndmi_change": -0.008349999999999996,
+   "clear_photos": [
+    2,
+    2
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-05-07",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 56% less water than they used. Add about 35 mm a week (about 5400 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 122.87299999999999,
+   "et0_mm_14d": 129.34,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -56.052183962302536,
+   "ndmi_current": 0.1265,
+   "ndmi_previous": 0.11395,
+   "ndmi_change": 0.012550000000000006,
+   "clear_photos": [
+    5,
+    2
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-05-21",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 60% less water than they used. Add about 40 mm a week (about 6200 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 134.2825,
+   "et0_mm_14d": 141.35,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -59.786271479902446,
+   "ndmi_current": 0.1265,
+   "ndmi_previous": 0.122,
+   "ndmi_change": 0.004500000000000004,
+   "clear_photos": [
+    5,
+    3
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-06-04",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 61% less water than they used. Add about 40 mm a week (about 6200 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 137.6075,
+   "et0_mm_14d": 144.85,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -60.75795287320821,
+   "ndmi_current": 0.1238,
+   "ndmi_previous": 0.1265,
+   "ndmi_change": -0.002700000000000008,
+   "clear_photos": [
+    6,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-06-18",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 62% less water than they used. Add about 45 mm a week (about 7000 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 141.892,
+   "et0_mm_14d": 149.36,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -61.942886138753416,
+   "ndmi_current": 0.1276,
+   "ndmi_previous": 0.1233,
+   "ndmi_change": 0.004299999999999984,
+   "clear_photos": [
+    5,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-07-02",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 59% less water than they used. Add about 40 mm a week (about 6200 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 131.803,
+   "et0_mm_14d": 138.74,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -59.02976411766044,
+   "ndmi_current": 0.1056,
+   "ndmi_previous": 0.1244,
+   "ndmi_change": -0.018799999999999997,
+   "clear_photos": [
+    5,
+    6
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-07-16",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 59% less water than they used. Add about 40 mm a week (about 6200 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 131.23299999999998,
+   "et0_mm_14d": 138.14,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -58.85181318723186,
+   "ndmi_current": 0.1174,
+   "ndmi_previous": 0.1255,
+   "ndmi_change": -0.008099999999999996,
+   "clear_photos": [
+    5,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-07-30",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 56% less water than they used. Add about 35 mm a week (about 5400 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 123.72800000000001,
+   "et0_mm_14d": 130.24,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -56.355877408508995,
+   "ndmi_current": 0.11555,
+   "ndmi_previous": 0.1115,
+   "ndmi_change": 0.004049999999999998,
+   "clear_photos": [
+    4,
+    6
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-08-13",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 55% less water than they used. Add about 35 mm a week (about 5400 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 119.9945,
+   "et0_mm_14d": 126.31,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -54.99793740546441,
+   "ndmi_current": 0.11775,
+   "ndmi_previous": 0.11855,
+   "ndmi_change": -0.000800000000000009,
+   "clear_photos": [
+    4,
+    4
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-08-27",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 53% less water than they used. Add about 30 mm a week (about 4700 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 113.68650000000001,
+   "et0_mm_14d": 119.67000000000002,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -52.50095657795781,
+   "ndmi_current": 0.12605,
+   "ndmi_previous": 0.10214999999999999,
+   "ndmi_change": 0.023900000000000005,
+   "clear_photos": [
+    4,
+    4
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-09-10",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 52% less water than they used. Add about 30 mm a week (about 4700 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 113.39199999999998,
+   "et0_mm_14d": 119.35999999999999,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -52.37759277550443,
+   "ndmi_current": 0.1323,
+   "ndmi_previous": 0.12605,
+   "ndmi_change": 0.0062500000000000056,
+   "clear_photos": [
+    5,
+    4
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-09-24",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 49% less water than they used. Add about 25 mm a week (about 3900 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 105.6305,
+   "et0_mm_14d": 111.19,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -48.8784015980233,
+   "ndmi_current": 0.1337,
+   "ndmi_previous": 0.1433,
+   "ndmi_change": -0.009599999999999997,
+   "clear_photos": [
+    5,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-10-08",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 44% less water than they used. Add about 20 mm a week (about 3100 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 96.3205,
+   "et0_mm_14d": 101.39,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -43.93716810024864,
+   "ndmi_current": 0.153,
+   "ndmi_previous": 0.1385,
+   "ndmi_change": 0.014499999999999985,
+   "clear_photos": [
+    5,
+    6
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-10-22",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 35% less water than they used. Add about 15 mm a week (about 2300 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 82.93499999999999,
+   "et0_mm_14d": 87.3,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -34.8887683125339,
+   "ndmi_current": 0.1503,
+   "ndmi_previous": 0.1574,
+   "ndmi_change": -0.007100000000000023,
+   "clear_photos": [
+    5,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-11-05",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 28% less water than they used. Add about 10 mm a week (about 1600 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 75.506,
+   "et0_mm_14d": 79.48,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -28.482504701613117,
+   "ndmi_current": 0.1578,
+   "ndmi_previous": 0.153,
+   "ndmi_change": 0.004799999999999999,
+   "clear_photos": [
+    4,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-11-19",
+   "state": "short",
+   "title": "Water may be short",
+   "action": "Your palms got about 18% less water than they used. Add about 5 mm a week (about 780 m\u00b3 a week on this farm), or check that every line delivers what you planned.",
+   "need_mm_14d": 66.22449999999999,
+   "et0_mm_14d": 69.71,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -18.459180514764164,
+   "ndmi_current": 0.17125,
+   "ndmi_previous": 0.151,
+   "ndmi_change": 0.020250000000000018,
+   "clear_photos": [
+    4,
+    4
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-12-03",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 56.933499999999995,
+   "et0_mm_14d": 59.93,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -5.152502480964626,
+   "ndmi_current": 0.1988,
+   "ndmi_previous": 0.168,
+   "ndmi_change": 0.030799999999999994,
+   "clear_photos": [
+    3,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  },
+  {
+   "date": "2026-12-17",
+   "state": "ok",
+   "title": "Water looks enough",
+   "action": "Your palms got about what they used. Keep your current irrigation.",
+   "need_mm_14d": 54.092999999999996,
+   "et0_mm_14d": 56.94,
+   "rain_counted_mm": 0,
+   "reached_palms_mm_14d": 54.0,
+   "balance_pct": -0.17192612722532755,
+   "ndmi_current": 0.15835,
+   "ndmi_previous": 0.1759,
+   "ndmi_change": -0.01755000000000001,
+   "clear_photos": [
+    4,
+    5
+   ],
+   "drying_ha": null,
+   "errors": []
+  }
+ ]
+}

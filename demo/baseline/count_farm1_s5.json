@@ -1,0 +1,9 @@
+{
+ "outline": "demo/farms/paper-farm1-saih-al-khair.geojson",
+ "m_per_pixel": 0.5482025147412409,
+ "area_ha_pixels": 2.013133497233438,
+ "palms": 241,
+ "palms_per_ha": 119.71386911558318,
+ "crown_cover": 0.6227029125054115,
+ "min_sep_m": 5.0
+}

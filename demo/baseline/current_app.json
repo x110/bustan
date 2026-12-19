@@ -1,0 +1,265 @@
+{
+ "code": "app/server.py at git 5c29966",
+ "settings": {
+  "irrigation_value": 30,
+  "irrigation_unit": "mm"
+ },
+ "farms": {
+  "Farm 1 Saih Al Khair": {
+   "outline": "demo/farms/paper-farm1-saih-al-khair.geojson",
+   "area_ha": 1.99908193359375,
+   "palms_per_ha_paper": 208.0,
+   "m2_per_palm": 48.07692307692308,
+   "et0_2025_mm": 2515.23,
+   "kc": 0.95,
+   "etc_2025_mm": 2389.4685,
+   "etc_2025_kl_per_palm": 114.87829326923078,
+   "app_today": {
+    "date": "2026-12-19",
+    "state": "ok",
+    "title": "Water looks enough",
+    "action": "Keep your current irrigation.",
+    "et0_14d_mm": 57.78,
+    "et0_per_day": 4.127142857142857,
+    "kc": 0.95,
+    "etc_14d_mm": 54.891,
+    "etc_l_palm_day": 188.4993131868132,
+    "given_14d_mm": 54.0,
+    "rain_counted_mm": 0,
+    "deficit_pct": 1.6232169208066864,
+    "plants": {
+     "change": -0.016699999999999993,
+     "current": 0.128,
+     "declining": false,
+     "enough": true,
+     "min_passes": 2,
+     "n_current": 3,
+     "n_previous": 5,
+     "previous": 0.1447,
+     "threshold": -0.03,
+     "windows": {
+      "current_from": "2026-11-29",
+      "current_to": "2026-12-19",
+      "previous_from": "2026-11-08",
+      "previous_to": "2026-11-28"
+     }
+    },
+    "errors": []
+   },
+   "months": [
+    {
+     "date": "2025-01-15",
+     "et0_per_day": 3.474285714285714,
+     "kc": 0.95,
+     "etc_mm_day": 3.3005714285714283,
+     "etc_l_palm_day": 158.6813186813187
+    },
+    {
+     "date": "2025-02-15",
+     "et0_per_day": 4.377142857142857,
+     "kc": 0.95,
+     "etc_mm_day": 4.158285714285714,
+     "etc_l_palm_day": 199.91758241758242
+    },
+    {
+     "date": "2025-03-15",
+     "et0_per_day": 6.272857142857143,
+     "kc": 0.95,
+     "etc_mm_day": 5.959214285714285,
+     "etc_l_palm_day": 286.5006868131868
+    },
+    {
+     "date": "2025-04-15",
+     "et0_per_day": 8.33,
+     "kc": 0.95,
+     "etc_mm_day": 7.9135,
+     "etc_l_palm_day": 380.4567307692308
+    },
+    {
+     "date": "2025-05-15",
+     "et0_per_day": 9.291428571428572,
+     "kc": 0.95,
+     "etc_mm_day": 8.826857142857143,
+     "etc_l_palm_day": 424.3681318681319
+    },
+    {
+     "date": "2025-06-15",
+     "et0_per_day": 9.432857142857143,
+     "kc": 0.95,
+     "etc_mm_day": 8.961214285714286,
+     "etc_l_palm_day": 430.82760989010995
+    },
+    {
+     "date": "2025-07-15",
+     "et0_per_day": 9.820714285714287,
+     "kc": 0.95,
+     "etc_mm_day": 9.329678571428571,
+     "etc_l_palm_day": 448.542239010989
+    },
+    {
+     "date": "2025-08-15",
+     "et0_per_day": 8.595,
+     "kc": 0.95,
+     "etc_mm_day": 8.16525,
+     "etc_l_palm_day": 392.5600961538462
+    },
+    {
+     "date": "2025-09-15",
+     "et0_per_day": 7.942857142857143,
+     "kc": 0.95,
+     "etc_mm_day": 7.545714285714285,
+     "etc_l_palm_day": 362.77472527472526
+    },
+    {
+     "date": "2025-10-15",
+     "et0_per_day": 6.478571428571429,
+     "kc": 0.95,
+     "etc_mm_day": 6.154642857142857,
+     "etc_l_palm_day": 295.89629120879124
+    },
+    {
+     "date": "2025-11-15",
+     "et0_per_day": 4.867142857142857,
+     "kc": 0.95,
+     "etc_mm_day": 4.623785714285714,
+     "etc_l_palm_day": 222.2973901098901
+    },
+    {
+     "date": "2025-12-15",
+     "et0_per_day": 3.797857142857143,
+     "kc": 0.95,
+     "etc_mm_day": 3.6079642857142855,
+     "etc_l_palm_day": 173.45982142857144
+    }
+   ]
+  },
+  "Farm 5 Al Thrwania": {
+   "outline": "demo/farms/paper-farm5-al-thrwania.geojson",
+   "area_ha": 1.8543037109375,
+   "palms_per_ha_paper": 163.0,
+   "m2_per_palm": 61.34969325153374,
+   "et0_2025_mm": 2517.27,
+   "kc": 0.95,
+   "etc_2025_mm": 2391.4065,
+   "etc_2025_kl_per_palm": 146.71205521472393,
+   "app_today": {
+    "date": "2026-12-19",
+    "state": "ok",
+    "title": "Water looks enough",
+    "action": "Keep your current irrigation.",
+    "et0_14d_mm": 57.78,
+    "et0_per_day": 4.127142857142857,
+    "kc": 0.95,
+    "etc_14d_mm": 54.891,
+    "etc_l_palm_day": 240.53900087642418,
+    "given_14d_mm": 54.0,
+    "rain_counted_mm": 0,
+    "deficit_pct": 1.6232169208066864,
+    "plants": {
+     "change": -0.019500000000000003,
+     "current": 0.0935,
+     "declining": false,
+     "enough": true,
+     "min_passes": 2,
+     "n_current": 3,
+     "n_previous": 5,
+     "previous": 0.113,
+     "threshold": -0.03,
+     "windows": {
+      "current_from": "2026-11-29",
+      "current_to": "2026-12-19",
+      "previous_from": "2026-11-08",
+      "previous_to": "2026-11-28"
+     }
+    },
+    "errors": []
+   },
+   "months": [
+    {
+     "date": "2025-01-15",
+     "et0_per_day": 3.4792857142857145,
+     "kc": 0.95,
+     "etc_mm_day": 3.3053214285714287,
+     "etc_l_palm_day": 202.78045574057845
+    },
+    {
+     "date": "2025-02-15",
+     "et0_per_day": 4.382857142857143,
+     "kc": 0.95,
+     "etc_mm_day": 4.163714285714285,
+     "etc_l_palm_day": 255.4425942156003
+    },
+    {
+     "date": "2025-03-15",
+     "et0_per_day": 6.280714285714287,
+     "kc": 0.95,
+     "etc_mm_day": 5.966678571428572,
+     "etc_l_palm_day": 366.05390008764243
+    },
+    {
+     "date": "2025-04-15",
+     "et0_per_day": 8.336428571428572,
+     "kc": 0.95,
+     "etc_mm_day": 7.919607142857143,
+     "etc_l_palm_day": 485.8654688869413
+    },
+    {
+     "date": "2025-05-15",
+     "et0_per_day": 9.297857142857142,
+     "kc": 0.95,
+     "etc_mm_day": 8.832964285714285,
+     "etc_l_palm_day": 541.8996494303242
+    },
+    {
+     "date": "2025-06-15",
+     "et0_per_day": 9.44,
+     "kc": 0.95,
+     "etc_mm_day": 8.968,
+     "etc_l_palm_day": 550.1840490797546
+    },
+    {
+     "date": "2025-07-15",
+     "et0_per_day": 9.827142857142858,
+     "kc": 0.95,
+     "etc_mm_day": 9.335785714285715,
+     "etc_l_palm_day": 572.7475898334794
+    },
+    {
+     "date": "2025-08-15",
+     "et0_per_day": 8.601428571428572,
+     "kc": 0.95,
+     "etc_mm_day": 8.171357142857143,
+     "etc_l_palm_day": 501.3102541630149
+    },
+    {
+     "date": "2025-09-15",
+     "et0_per_day": 7.95,
+     "kc": 0.95,
+     "etc_mm_day": 7.5525,
+     "etc_l_palm_day": 463.3435582822086
+    },
+    {
+     "date": "2025-10-15",
+     "et0_per_day": 6.485,
+     "kc": 0.95,
+     "etc_mm_day": 6.16075,
+     "etc_l_palm_day": 377.96012269938655
+    },
+    {
+     "date": "2025-11-15",
+     "et0_per_day": 4.87,
+     "kc": 0.95,
+     "etc_mm_day": 4.6265,
+     "etc_l_palm_day": 283.83435582822085
+    },
+    {
+     "date": "2025-12-15",
+     "et0_per_day": 3.802142857142857,
+     "kc": 0.95,
+     "etc_mm_day": 3.6120357142857142,
+     "etc_l_palm_day": 221.59728308501315
+    }
+   ]
+  }
+ }
+}

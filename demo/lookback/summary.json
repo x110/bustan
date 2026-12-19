@@ -1,0 +1,14 @@
+{
+ "checks": 52,
+ "with_weather": 52,
+ "answers": {
+  "ok": 12,
+  "unknown": 1,
+  "drying": 6,
+  "short": 33
+ },
+ "need_mm_week_min": 22.7,
+ "need_mm_week_max": 72.6,
+ "reached_mm_week_typical": 27.0,
+ "errors": []
+}

@@ -1,0 +1,9 @@
+{
+ "outline": "demo/farms/paper-farm5-al-thrwania.geojson",
+ "m_per_pixel": 0.5482120411420208,
+ "area_ha_pixels": 1.8673831826969414,
+ "palms": 280,
+ "palms_per_ha": 149.94244491139415,
+ "crown_cover": 0.7322443067514284,
+ "min_sep_m": 5.0
+}

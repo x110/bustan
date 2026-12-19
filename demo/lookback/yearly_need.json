@@ -1,0 +1,436 @@
+{
+ "year": 2025,
+ "lat": 23.1182,
+ "lon": 53.6636,
+ "area_ha": 15.53,
+ "factors": {
+  "kc": 0.95,
+  "irrigation_efficiency": 0.9,
+  "rain_min_mm": 5,
+  "rain_eff": 0.8
+ },
+ "fixed_mm_week": 84,
+ "fixed_m3_year": 678222,
+ "needed_m3_year": 417765,
+ "saved_mm_year": 1677.4,
+ "saved_m3_year": 260457,
+ "source": "Open-Meteo historical weather API (ERA5)",
+ "weeks": [
+  {
+   "start": "2025-01-01",
+   "et0_mm": 26.05,
+   "rain_counted_mm": 0,
+   "used_mm": 24.75,
+   "irrigation_needed_mm": 27.5,
+   "saved_mm": 56.5
+  },
+  {
+   "start": "2025-01-08",
+   "et0_mm": 23.67,
+   "rain_counted_mm": 0,
+   "used_mm": 22.49,
+   "irrigation_needed_mm": 24.98,
+   "saved_mm": 59.02
+  },
+  {
+   "start": "2025-01-15",
+   "et0_mm": 25.98,
+   "rain_counted_mm": 0,
+   "used_mm": 24.68,
+   "irrigation_needed_mm": 27.42,
+   "saved_mm": 56.58
+  },
+  {
+   "start": "2025-01-22",
+   "et0_mm": 28.86,
+   "rain_counted_mm": 0,
+   "used_mm": 27.42,
+   "irrigation_needed_mm": 30.46,
+   "saved_mm": 53.54
+  },
+  {
+   "start": "2025-01-29",
+   "et0_mm": 28.46,
+   "rain_counted_mm": 0,
+   "used_mm": 27.04,
+   "irrigation_needed_mm": 30.04,
+   "saved_mm": 53.96
+  },
+  {
+   "start": "2025-02-05",
+   "et0_mm": 31.69,
+   "rain_counted_mm": 0,
+   "used_mm": 30.11,
+   "irrigation_needed_mm": 33.45,
+   "saved_mm": 50.55
+  },
+  {
+   "start": "2025-02-12",
+   "et0_mm": 34.19,
+   "rain_counted_mm": 0,
+   "used_mm": 32.48,
+   "irrigation_needed_mm": 36.09,
+   "saved_mm": 47.91
+  },
+  {
+   "start": "2025-02-19",
+   "et0_mm": 40.07,
+   "rain_counted_mm": 0,
+   "used_mm": 38.07,
+   "irrigation_needed_mm": 42.3,
+   "saved_mm": 41.7
+  },
+  {
+   "start": "2025-02-26",
+   "et0_mm": 34.27,
+   "rain_counted_mm": 0,
+   "used_mm": 32.56,
+   "irrigation_needed_mm": 36.17,
+   "saved_mm": 47.83
+  },
+  {
+   "start": "2025-03-05",
+   "et0_mm": 48.89,
+   "rain_counted_mm": 0,
+   "used_mm": 46.45,
+   "irrigation_needed_mm": 51.61,
+   "saved_mm": 32.39
+  },
+  {
+   "start": "2025-03-12",
+   "et0_mm": 44.52,
+   "rain_counted_mm": 0,
+   "used_mm": 42.29,
+   "irrigation_needed_mm": 46.99,
+   "saved_mm": 37.01
+  },
+  {
+   "start": "2025-03-19",
+   "et0_mm": 48.85,
+   "rain_counted_mm": 0,
+   "used_mm": 46.41,
+   "irrigation_needed_mm": 51.56,
+   "saved_mm": 32.44
+  },
+  {
+   "start": "2025-03-26",
+   "et0_mm": 44.57,
+   "rain_counted_mm": 0,
+   "used_mm": 42.34,
+   "irrigation_needed_mm": 47.05,
+   "saved_mm": 36.95
+  },
+  {
+   "start": "2025-04-02",
+   "et0_mm": 59.94,
+   "rain_counted_mm": 0,
+   "used_mm": 56.94,
+   "irrigation_needed_mm": 63.27,
+   "saved_mm": 20.73
+  },
+  {
+   "start": "2025-04-09",
+   "et0_mm": 59.11,
+   "rain_counted_mm": 0,
+   "used_mm": 56.15,
+   "irrigation_needed_mm": 62.39,
+   "saved_mm": 21.61
+  },
+  {
+   "start": "2025-04-16",
+   "et0_mm": 63.13,
+   "rain_counted_mm": 0,
+   "used_mm": 59.97,
+   "irrigation_needed_mm": 66.64,
+   "saved_mm": 17.36
+  },
+  {
+   "start": "2025-04-23",
+   "et0_mm": 58.36,
+   "rain_counted_mm": 0,
+   "used_mm": 55.44,
+   "irrigation_needed_mm": 61.6,
+   "saved_mm": 22.4
+  },
+  {
+   "start": "2025-04-30",
+   "et0_mm": 63.9,
+   "rain_counted_mm": 0,
+   "used_mm": 60.71,
+   "irrigation_needed_mm": 67.45,
+   "saved_mm": 16.55
+  },
+  {
+   "start": "2025-05-07",
+   "et0_mm": 65.63,
+   "rain_counted_mm": 0,
+   "used_mm": 62.35,
+   "irrigation_needed_mm": 69.28,
+   "saved_mm": 14.72
+  },
+  {
+   "start": "2025-05-14",
+   "et0_mm": 69.03,
+   "rain_counted_mm": 0,
+   "used_mm": 65.58,
+   "irrigation_needed_mm": 72.86,
+   "saved_mm": 11.14
+  },
+  {
+   "start": "2025-05-21",
+   "et0_mm": 72.71,
+   "rain_counted_mm": 0,
+   "used_mm": 69.07,
+   "irrigation_needed_mm": 76.75,
+   "saved_mm": 7.25
+  },
+  {
+   "start": "2025-05-28",
+   "et0_mm": 78.05,
+   "rain_counted_mm": 0,
+   "used_mm": 74.15,
+   "irrigation_needed_mm": 82.39,
+   "saved_mm": 1.61
+  },
+  {
+   "start": "2025-06-04",
+   "et0_mm": 64.1,
+   "rain_counted_mm": 0,
+   "used_mm": 60.89,
+   "irrigation_needed_mm": 67.66,
+   "saved_mm": 16.34
+  },
+  {
+   "start": "2025-06-11",
+   "et0_mm": 68.94,
+   "rain_counted_mm": 0,
+   "used_mm": 65.49,
+   "irrigation_needed_mm": 72.77,
+   "saved_mm": 11.23
+  },
+  {
+   "start": "2025-06-18",
+   "et0_mm": 75.69,
+   "rain_counted_mm": 0,
+   "used_mm": 71.91,
+   "irrigation_needed_mm": 79.89,
+   "saved_mm": 4.11
+  },
+  {
+   "start": "2025-06-25",
+   "et0_mm": 72.63,
+   "rain_counted_mm": 0,
+   "used_mm": 69.0,
+   "irrigation_needed_mm": 76.66,
+   "saved_mm": 7.34
+  },
+  {
+   "start": "2025-07-02",
+   "et0_mm": 78.91,
+   "rain_counted_mm": 0,
+   "used_mm": 74.96,
+   "irrigation_needed_mm": 83.29,
+   "saved_mm": 0.71
+  },
+  {
+   "start": "2025-07-09",
+   "et0_mm": 61.13,
+   "rain_counted_mm": 0,
+   "used_mm": 58.07,
+   "irrigation_needed_mm": 64.53,
+   "saved_mm": 19.47
+  },
+  {
+   "start": "2025-07-16",
+   "et0_mm": 63.63,
+   "rain_counted_mm": 0,
+   "used_mm": 60.45,
+   "irrigation_needed_mm": 67.17,
+   "saved_mm": 16.83
+  },
+  {
+   "start": "2025-07-23",
+   "et0_mm": 63.06,
+   "rain_counted_mm": 0,
+   "used_mm": 59.91,
+   "irrigation_needed_mm": 66.56,
+   "saved_mm": 17.44
+  },
+  {
+   "start": "2025-07-30",
+   "et0_mm": 61.77,
+   "rain_counted_mm": 0,
+   "used_mm": 58.68,
+   "irrigation_needed_mm": 65.2,
+   "saved_mm": 18.8
+  },
+  {
+   "start": "2025-08-06",
+   "et0_mm": 63.47,
+   "rain_counted_mm": 0,
+   "used_mm": 60.3,
+   "irrigation_needed_mm": 67.0,
+   "saved_mm": 17.0
+  },
+  {
+   "start": "2025-08-13",
+   "et0_mm": 63.24,
+   "rain_counted_mm": 0,
+   "used_mm": 60.08,
+   "irrigation_needed_mm": 66.75,
+   "saved_mm": 17.25
+  },
+  {
+   "start": "2025-08-20",
+   "et0_mm": 58.21,
+   "rain_counted_mm": 0,
+   "used_mm": 55.3,
+   "irrigation_needed_mm": 61.44,
+   "saved_mm": 22.56
+  },
+  {
+   "start": "2025-08-27",
+   "et0_mm": 60.37,
+   "rain_counted_mm": 0,
+   "used_mm": 57.35,
+   "irrigation_needed_mm": 63.72,
+   "saved_mm": 20.28
+  },
+  {
+   "start": "2025-09-03",
+   "et0_mm": 60.15,
+   "rain_counted_mm": 0,
+   "used_mm": 57.14,
+   "irrigation_needed_mm": 63.49,
+   "saved_mm": 20.51
+  },
+  {
+   "start": "2025-09-10",
+   "et0_mm": 48.82,
+   "rain_counted_mm": 0,
+   "used_mm": 46.38,
+   "irrigation_needed_mm": 51.53,
+   "saved_mm": 32.47
+  },
+  {
+   "start": "2025-09-17",
+   "et0_mm": 51.75,
+   "rain_counted_mm": 0,
+   "used_mm": 49.16,
+   "irrigation_needed_mm": 54.62,
+   "saved_mm": 29.38
+  },
+  {
+   "start": "2025-09-24",
+   "et0_mm": 53.53,
+   "rain_counted_mm": 0,
+   "used_mm": 50.85,
+   "irrigation_needed_mm": 56.5,
+   "saved_mm": 27.5
+  },
+  {
+   "start": "2025-10-01",
+   "et0_mm": 51.28,
+   "rain_counted_mm": 0,
+   "used_mm": 48.72,
+   "irrigation_needed_mm": 54.13,
+   "saved_mm": 29.87
+  },
+  {
+   "start": "2025-10-08",
+   "et0_mm": 44.36,
+   "rain_counted_mm": 0,
+   "used_mm": 42.14,
+   "irrigation_needed_mm": 46.82,
+   "saved_mm": 37.18
+  },
+  {
+   "start": "2025-10-15",
+   "et0_mm": 41.28,
+   "rain_counted_mm": 0,
+   "used_mm": 39.22,
+   "irrigation_needed_mm": 43.57,
+   "saved_mm": 40.43
+  },
+  {
+   "start": "2025-10-22",
+   "et0_mm": 38.47,
+   "rain_counted_mm": 0,
+   "used_mm": 36.55,
+   "irrigation_needed_mm": 40.61,
+   "saved_mm": 43.39
+  },
+  {
+   "start": "2025-10-29",
+   "et0_mm": 37.2,
+   "rain_counted_mm": 0,
+   "used_mm": 35.34,
+   "irrigation_needed_mm": 39.27,
+   "saved_mm": 44.73
+  },
+  {
+   "start": "2025-11-05",
+   "et0_mm": 35.47,
+   "rain_counted_mm": 0,
+   "used_mm": 33.7,
+   "irrigation_needed_mm": 37.44,
+   "saved_mm": 46.56
+  },
+  {
+   "start": "2025-11-12",
+   "et0_mm": 32.17,
+   "rain_counted_mm": 0,
+   "used_mm": 30.56,
+   "irrigation_needed_mm": 33.96,
+   "saved_mm": 50.04
+  },
+  {
+   "start": "2025-11-19",
+   "et0_mm": 30.42,
+   "rain_counted_mm": 0,
+   "used_mm": 28.9,
+   "irrigation_needed_mm": 32.11,
+   "saved_mm": 51.89
+  },
+  {
+   "start": "2025-11-26",
+   "et0_mm": 27.9,
+   "rain_counted_mm": 0,
+   "used_mm": 26.5,
+   "irrigation_needed_mm": 29.45,
+   "saved_mm": 54.55
+  },
+  {
+   "start": "2025-12-03",
+   "et0_mm": 24.01,
+   "rain_counted_mm": 0,
+   "used_mm": 22.81,
+   "irrigation_needed_mm": 25.34,
+   "saved_mm": 58.66
+  },
+  {
+   "start": "2025-12-10",
+   "et0_mm": 30.2,
+   "rain_counted_mm": 0,
+   "used_mm": 28.69,
+   "irrigation_needed_mm": 31.88,
+   "saved_mm": 52.12
+  },
+  {
+   "start": "2025-12-17",
+   "et0_mm": 22.96,
+   "rain_counted_mm": 12.48,
+   "used_mm": 21.81,
+   "irrigation_needed_mm": 10.37,
+   "saved_mm": 73.63
+  },
+  {
+   "start": "2025-12-24",
+   "et0_mm": 27.08,
+   "rain_counted_mm": 0,
+   "used_mm": 25.73,
+   "irrigation_needed_mm": 28.58,
+   "saved_mm": 55.42
+  }
+ ]
+}
