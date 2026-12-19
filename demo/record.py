@@ -146,7 +146,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1000)
     w = text(pg, "#wBanner"); results["irrigation_banner"] = w; results["irrigation_table"] = text(pg, "#wResult")
     nb = first(r"into (\d+) irrigation blocks", w)
-    caption(f"The farm is split 4 × 4 into {nb} irrigation blocks. Each gets its own water from its own canopy cover.")
+    caption(f"The farm is split into {nb} irrigation blocks along the palm rows. Each gets its own water from its own canopy cover.")
     shot(pg, "7-irrigation-blocks")
     pg.wait_for_timeout(5500)
     lbl = pg.locator(".blk-lbl").first.bounding_box()

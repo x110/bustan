@@ -10,7 +10,7 @@ Recorded on 19 Dec 2026 with `record.py` against the running app (gunicorn, as h
 | 0–12 s | Welcome card | Draw your farm or try an example; Example 1 (Al Thrwania) chosen |
 | 12–19 s | **My farm** summary | 1.9 ha, 279 palms, crowns over 74% of the ground, 174 L per palm a day this week, expected saving 57.5 million litres (66%) |
 | 19–50 s | **Canopy cover** layers, one at a time, then **Pruning** | Palm crowns, counted palms, canopy cover from the photo, canopy cover from Sentinel-2; about 0.6 ha (34% of the planted area) shades 70% or more |
-| 50–72 s | **Irrigation** | 16 blocks (4 × 4), 135 to 210 L per palm a day; a block tapped; the method opened |
+| 50–72 s | **Irrigation** | 4 blocks (2 × 2), 166 to 185 L per palm a day; a block tapped; the method opened |
 | 72–78 s | **Yearly plan (expected)** | Dec 2025 to Nov 2026 month by month: same all year 849, Bustan 284 L per palm a day on average |
 | 78–82 s | End card | "Bustan: water for every block of date palms, from satellite photos." |
 

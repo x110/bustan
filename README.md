@@ -5,7 +5,7 @@
 Draw your farm on the map, or try one of two example farms. Bustan then:
 - counts your palms on a high-resolution satellite photo;
 - measures how much ground their crowns cover;
-- splits the farm 4 × 4 into 16 irrigation blocks along the palm rows;
+- splits the farm into 4 irrigation blocks (2 × 2) along the palm rows;
 - tells you how many **litres per palm a day** each block needs this week.
 
 It also works out a yearly plan, month by month, and the water you could save.
@@ -24,7 +24,7 @@ The method comes from field measurements on date palm farms in the UAE: Al-Muain
 | Tab | What you see |
 |---|---|
 | **My farm** | Size, palms, how much ground the crowns cover, water per palm this week, expected saving a year |
-| **Irrigation** | The farm in 4 × 4 blocks along the palm rows, each with its own litres per palm a day. Tap a block for its details |
+| **Irrigation** | The farm in 4 blocks (2 × 2) along the palm rows, each with its own litres per palm a day. Tap a block for its details |
 | **Canopy cover** | One map layer at a time: palm crowns, counted palms, canopy cover from the photo, canopy cover from Sentinel-2. Tap the map for the cover at a point. A **Pruning** card shows how much of the farm shades 70% or more, and why and how pruning old fronds might lower the water the palms need |
 | **Yearly plan (expected)** | Water month by month with the weather of the last 12 complete months: the same amount all year against Bustan's amount for your canopy, and the expected saving |
 

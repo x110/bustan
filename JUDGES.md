@@ -2,7 +2,7 @@
 
 **Bustan works out how much water each block of a date palm farm needs, from satellite photos and weather.** The farmer draws the farm (or picks an example). Bustan then:
 - counts the palms on a high-resolution photo and measures how much ground their crowns cover;
-- splits the farm 4 × 4 into 16 irrigation blocks along the palm rows;
+- splits the farm into 4 irrigation blocks (2 × 2) along the palm rows;
 - gives each block its own amount in **litres per palm a day**, using a method measured on UAE date palm farms (Al-Muaini et al. 2019, *Agricultural Water Management* 223);
 - shows the water saved over a year against giving the same amount every day.
 
@@ -32,7 +32,7 @@ Because no device has to be installed on the farm, any date palm farm in the UAE
 | 0–12 s | Welcome: draw your farm or try an example |
 | 12–19 s | Farm summary: 1.9 ha, 279 palms, crowns over 74% of the ground, 174 L per palm a day this week, expected saving 57.5 million litres a year (66%) |
 | 19–50 s | Canopy cover layers, one at a time: palm crowns, counted palms, canopy cover from the photo, canopy cover from Sentinel-2; then the pruning card: about 0.6 ha shades 70% or more |
-| 50–72 s | Irrigation: 16 blocks (4 × 4), 135 to 210 L per palm a day; tap a block; the method |
+| 50–72 s | Irrigation: 4 blocks (2 × 2), 166 to 185 L per palm a day; tap a block; the method |
 | 72–78 s | Yearly plan: December 2025 to November 2026 month by month, the same amount all year (849 L per palm a day) against Bustan (284 on average) |
 
 Stills: [canopy cover](docs/media/canopy-cover.webp), [palm crowns](docs/media/palm-crowns.webp), [pruning](docs/media/pruning.webp), [irrigation blocks](docs/media/irrigation-blocks.webp), [yearly plan](docs/media/yearly-plan.webp).
@@ -54,7 +54,7 @@ flowchart LR
     S --> C
     S --> F
     S --> T
-    C --> B["water_blocks<br/>4 × 4 blocks along the palm rows<br/>FGC to LI to Kc to 1.5 × ETc per block"]
+    C --> B["water_blocks<br/>2 × 2 blocks along the palm rows<br/>FGC to LI to Kc to 1.5 × ETc per block"]
     F --> B
     T --> B
     B --> R["Answers (JSON + map images)<br/>litres per palm a day per block,<br/>areas to prune,<br/>yearly plan and saving"]
@@ -93,7 +93,7 @@ flowchart LR
    - Code: `crown_map` ([app/server.py:653](app/server.py#L653)) and `planting_grid` ([app/server.py:751](app/server.py#L751)).
    - See it: the **Canopy cover** tab, layers "Palm crowns" and "Counted palms".
 2. **Water per block instead of one number per farm.**
-   - The farm is cut 4 × 4 into 16 blocks along the palm rows, so a border never cuts through a palm. Each block gets its own water from its own canopy.
+   - The farm is cut 2 × 2 into 4 blocks along the palm rows, so a border never cuts through a palm. On a 2 ha farm that is about half a hectare a block, a practical size to water separately. Each block gets its own water from its own canopy.
    - Code: `water_blocks` ([app/server.py:1049](app/server.py#L1049)).
    - See it: the **Irrigation** tab; tap a block.
 3. **A path from the photo to free, frequent Sentinel-2.**
