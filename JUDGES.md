@@ -118,7 +118,7 @@ flowchart LR
 | [app/index.html](app/index.html) | The whole web page (Leaflet map, four tabs). No build step |
 | [app/requirements.txt](app/requirements.txt) | Python packages (pinned) |
 | [render.yaml](render.yaml) | Hosting on Render: gunicorn, 2 GB, secrets set in the dashboard |
-| [demo/run_examples.py](demo/run_examples.py) | The method on the three example farms, from the terminal |
+| [demo/run_examples.py](demo/run_examples.py) | The method on the two example farms, from the terminal |
 | [demo/record.py](demo/record.py), [demo/build.py](demo/build.py) | The screen recording and captions of the video |
 | [demo/baseline/](demo/baseline/) | The paper's method run on the paper's farms; palm counts and crown masks |
 
@@ -136,7 +136,7 @@ python server.py                     # then open http://localhost:5000
 
 Sentinel-2 needs Sentinel Hub or Copernicus Data Space keys. The photo and the weather need no keys.
 
-**Check the numbers without a browser:** run `cd demo && python run_examples.py`. It prints the palms, canopy cover and litres per palm a day for each block of the three example farms.
+**Check the numbers without a browser:** run `cd demo && python run_examples.py`. It prints the palms, canopy cover and litres per palm a day for each block of the two example farms.
 
 **Hosted:** `gunicorn server:app --workers 1 --threads 8 --timeout 300` (see [render.yaml](render.yaml)). On a farm nobody has opened before, the first answer takes about 20 to 60 seconds while the photos download; after that it is instant.
 
@@ -166,7 +166,7 @@ Neither tester is a farmer; testing with date palm farmers is still to come. Dur
 - **Palm counts, crown cover, blocks and water amounts:** computed by the app on each farm.
 
 **Sample inputs:**
-- **The three example farms are outlines drawn by us** on the map ([demo/farms/](demo/farms/)). All three are Al Dhafra farms named in Al-Muaini et al. (2019): Al Thrwania, Al Mezair'a and Saih Al Khair. We drew their outlines on the satellite photo around the paper's coordinates, not from survey data. Al Mezair'a's outline includes greenhouses and buildings.
+- **The two example farms are outlines drawn by us** on the map ([demo/farms/](demo/farms/)). Both are Al Dhafra farms named in Al-Muaini et al. (2019): Al Thrwania and Saih Al Khair. We drew their outlines on the satellite photo around the paper's coordinates, not from survey data. There is also a 22 ha farm in Liwa in that folder, used for testing.
 
 **Not measured on the ground, and taken from the literature:**
 - **The coefficients come from the paper, not from our own field work.** These are: light through the fronds 0.125; LI = 0.82 × FGC − 0.09, read from the paper's Fig. 6; Kc = 0.95 × LI; and the factor 1.5.

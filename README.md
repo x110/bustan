@@ -2,7 +2,7 @@
 
 **How much water each block of your date palms needs, from satellite photos and weather.**
 
-Draw your farm on the map, or try one of three example farms. Bustan then:
+Draw your farm on the map, or try one of two example farms. Bustan then:
 - counts your palms on a high-resolution satellite photo;
 - measures how much ground their crowns cover;
 - splits the farm 4 × 4 into 16 irrigation blocks along the palm rows;
@@ -62,7 +62,7 @@ BUSTAN_PASSWORD=          # optional: ask for a password before anything loads
 
 Then run `python server.py` and open <http://localhost:5000>.
 
-To see the numbers for the three example farms without a browser, run `cd demo && python run_examples.py`.
+To see the numbers for the two example farms without a browser, run `cd demo && python run_examples.py`.
 
 ### Host it
 

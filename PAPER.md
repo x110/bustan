@@ -18,7 +18,7 @@ The authors measured date palm water use with sap flow and light interception at
 | Kc = 0.95 × LI | Crop coefficient against light interception |
 | Irrigation = 1.5 × ETc | "irrigation should be at 1.5 x ETc to account for a 25% factor-of-safety, and a 25% salt-leaching fraction" |
 | Pruning where FGC ≥ 0.7 | "Some farms have very dense canopies such that the FGC is upwards of 0.7, and LI is greater than 0.5. We consider that more aggressive pruning of the fronds could reduce the LI and FGC, and thereby reduce ETc without compromising date yields." |
-| Example farms | Al Thrwania (Farm 5), Al Mezair'a (Farm 3) and Saih Al Khair (Farm 1), at the coordinates in Table 1. **We drew the outlines ourselves** on the satellite photo; the paper gives no outlines |
+| Example farms | Al Thrwania (Farm 5) and Saih Al Khair (Farm 1), at the coordinates in Table 1. **We drew the outlines ourselves** on the satellite photo; the paper gives no outlines |
 
 ## What Bustan does differently
 

@@ -184,8 +184,7 @@
           <button id="fDraw" type="button" class="primary">Draw my farm</button>
           <span class="sm" id="fExampleLabel" style="align-self:center">Or try an example:</span>
           <button type="button" class="ex-btn" data-example="0">Example 1 · Al Thrwania, 1.9 ha</button>
-          <button type="button" class="ex-btn" data-example="1">Example 2 · Al Mezair’a, 3.0 ha</button>
-          <button type="button" class="ex-btn" data-example="2">Example 3 · Saih Al Khair, 2 ha</button>
+          <button type="button" class="ex-btn" data-example="1">Example 2 · Saih Al Khair, 2 ha</button>
           <button id="fDrawCancel" type="button" hidden>Cancel</button>
           <button id="fKeep" type="button" class="textbtn" hidden>Keep my current farm</button>
         </div>
@@ -1107,9 +1106,8 @@
     }
 
     // --- First visit: draw the farm or try an example ---
-    const EXAMPLES = [                    // farms from Al-Muaini et al. (2019), all in Al Dhafra: 1 Al Thrwania, 2 Al Mezair'a, 3 Saih Al Khair
+    const EXAMPLES = [                    // farms from Al-Muaini et al. (2019), both in Al Dhafra: 1 Al Thrwania, 2 Saih Al Khair
       { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[53.775828, 23.360887], [53.777722, 23.361232], [53.777888, 23.36039], [53.775995, 23.360055], [53.775828, 23.360887]]] } }] },
-      { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[53.9801323, 23.1410111], [53.9808565, 23.1413564], [53.981688, 23.1386434], [53.9803737, 23.1386434], [53.9803201, 23.1399999], [53.9801592, 23.1399999], [53.9801323, 23.1410111]]] } }] },
       { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[53.783628, 23.363192], [53.784594, 23.36332], [53.7849, 23.361483], [53.783993, 23.361345], [53.783628, 23.363192]]] } }] },
     ];
     let drawHandler = null;

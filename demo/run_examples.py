@@ -1,4 +1,4 @@
-"""Run Bustan's method on the three example farms without the browser, and print what the app would show.
+"""Run Bustan's method on the two example farms without the browser, and print what the app would show.
 
     cd demo && python run_examples.py          (needs app/.env with Sentinel Hub or CDSE keys; uses app/requirements.txt)
 
@@ -13,8 +13,7 @@ sys.path.insert(0, str(APP))
 import server  # noqa: E402  (loads app/.env itself; nothing secret is printed)
 
 FARMS = [("Example 1: Al Thrwania", "paper-farm5-al-thrwania"),
-         ("Example 2: Al Mezair'a", "paper-farm3-al-mezaira"),
-         ("Example 3: Saih Al Khair", "paper-farm1-saih-al-khair")]
+         ("Example 2: Saih Al Khair", "paper-farm1-saih-al-khair")]
 
 for name, f in FARMS:
     g = json.loads((Path(__file__).parent / "farms" / f"{f}.geojson").read_text())
