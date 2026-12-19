@@ -984,7 +984,7 @@
         $('wBanner').className = 'banner';
         $('wBanner').innerHTML = `<div class="b-tag">Irrigation this week</div>
           <div class="b-title">${w.litres_palm_day ? `About ${Math.round(w.litres_palm_day)} L per palm a day` : `About ${litres(perDay)} a day`}</div>
-          <div class="b-sub">${w.litres_palm_day ? `That is about ${litres(perDay)} a day for your ${big(w.palms)} palms. ` : ''}Your farm is split 4 × 4 into ${wb.n_blocks} irrigation blocks along the palm rows; each block gets its own amount.</div>`;
+          <div class="b-sub">${w.litres_palm_day ? `That is about ${litres(perDay)} a day for your ${big(w.palms)} palms. ` : ''}Your farm is split into ${wb.n_blocks} irrigation blocks along the palm rows; each block gets its own amount.</div>`;
         setTile('', w.litres_palm_day ? Math.round(w.litres_palm_day) + ' L/palm' : litres(perDay));
       } else {
         $('wBanner').className = 'banner';

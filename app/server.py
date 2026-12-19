@@ -1018,7 +1018,7 @@ def farm_canopy(ring, geometry):
         return {**canopy_kc(s["fgc"]), "source": "sentinel-2", "palms": None, "palms_counted": None, "palms_expected": None}
 
 
-BLOCK_GRID = (4, 4)              # the farm is split 4 x 4 into irrigation blocks, lined up with the planting rows
+BLOCK_GRID = (2, 2)              # the farm is split 2 x 2 into 4 irrigation blocks, lined up with the planting rows
                                  # (borders fall between palm rows)
 BLOCK_FALLBACK_STEP = 7.5        # m: planting step assumed when no planting grid is found
 CHECK_DROP = 0.15                # a block whose canopy cover is this much below its best of the same months in the last CHECK_YEARS
@@ -1047,7 +1047,7 @@ def farm_frame(ring, zoom=CROWN_ZOOM):
 
 
 def water_blocks(ring, geometry, wx_days, end, year_days=None):
-    """The farm as 4 x 4 irrigation blocks. Each block's water comes from its own canopy cover measured on the high-resolution photo,
+    """The farm as 2 x 2 irrigation blocks. Each block's water comes from its own canopy cover measured on the high-resolution photo,
     as in Al-Muaini et al. (2019): FGC = crown area share x (1 - light through the fronds) -> LI -> Kc -> 1.5 x ETc.
     Sentinel-2 canopy cover is worked out for each block too, as an alternative that still needs calibration on the ground."""
     f = farm_frame(ring)
