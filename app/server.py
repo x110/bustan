@@ -1211,14 +1211,24 @@ def weekly_target(wx_days, end, canopy):
             **canopy}
 
 
-def year_weather(lat, lon, year):
-    """Daily ET0 and rain for one calendar year (Open-Meteo historical weather, ERA5), saved on disk."""
-    path = os.path.join(CACHE_DIR, f"wx_{year}_{lat:.2f}_{lon:.2f}.json")
+def last_12_months(today=None):
+    """The last 12 complete calendar months: (first day, last day). On 19 Dec 2026: 1 Dec 2025 to 30 Nov 2026."""
+    today = today or date.today()
+    end = today.replace(day=1) - timedelta(days=1)                  # last day of the previous month
+    if (today - end).days < 7:                                       # the archive runs about 5 days behind
+        end = end.replace(day=1) - timedelta(days=1)
+    start = date(end.year - 1, end.month, 1) + timedelta(days=32)
+    return start.replace(day=1), end
+
+
+def year_weather(lat, lon, start, end):
+    """Daily ET0 and rain from start to end (Open-Meteo historical weather, ERA5), saved on disk."""
+    path = os.path.join(CACHE_DIR, f"wx_{start}_{end}_{lat:.2f}_{lon:.2f}.json")
     if os.path.exists(path):
         with open(path) as f:
             return json.load(f)
     r = requests.get(YEAR_ARCHIVE, timeout=60, params={
-        "latitude": round(lat, 3), "longitude": round(lon, 3), "start_date": f"{year}-01-01", "end_date": f"{year}-12-31",
+        "latitude": round(lat, 3), "longitude": round(lon, 3), "start_date": str(start), "end_date": str(end),
         "timezone": "Asia/Dubai", "daily": "et0_fao_evapotranspiration,precipitation_sum"})
     r.raise_for_status()
     d = r.json()["daily"]
@@ -1497,7 +1507,7 @@ WATER_ANSWERS = {
 
 @app.get("/api/water-year")
 def water_year():
-    """Irrigation month by month over the last full year, by four methods, and the saving of the canopy method."""
+    """Irrigation month by month over the last 12 complete months, and the saving of the canopy method."""
     features = read_boundary().get("features", [])
     if not features:
         return jsonify(error="Draw your farm boundary first."), 400
@@ -1505,9 +1515,10 @@ def water_year():
     ring = geometry["coordinates"][0]
     lat, lon = sum(c[1] for c in ring) / len(ring), sum(c[0] for c in ring) / len(ring)
     area_m2 = ring_area_m2(ring)
-    year = date.today().year - 1
+    start, end = last_12_months()
+    year = f"{start:%b %Y} to {end:%b %Y}"                          # the period, e.g. "Dec 2025 to Nov 2026"
     try:
-        days = year_weather(lat, lon, year)
+        days = year_weather(lat, lon, start, end)
     except Exception as e:
         return jsonify(error=f"Could not get the weather for {year}: {e}"), 502
     photo, s2, photo_err, s2_err, palms = None, None, None, None, None
@@ -1539,9 +1550,9 @@ def water_year():
         if cm:
             methods[name] = [TARGET_FACTOR * max(0.0, cm["kc"] * d["et0"] - rain_eff(d["rain"])) for d in days]
     months = []
-    for m in range(1, 13):
-        idx = [i for i, d in enumerate(days) if int(d["date"][5:7]) == m]
-        months.append({"month": m, "days": len(idx), "et0_mm": sum(days[i]["et0"] for i in idx),
+    for ym in sorted({d["date"][:7] for d in days}):                # the 12 months in order, oldest first
+        idx = [i for i, d in enumerate(days) if d["date"][:7] == ym]
+        months.append({"year": int(ym[:4]), "month": int(ym[5:7]), "days": len(idx), "et0_mm": sum(days[i]["et0"] for i in idx),
                        "mm": {k: sum(v[i] for i in idx) for k, v in methods.items()}})
     totals = {k: sum(v) for k, v in methods.items()}
     best = "photo" if "photo" in totals else "s2" if "s2" in totals else None

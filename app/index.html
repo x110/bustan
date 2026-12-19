@@ -1058,7 +1058,7 @@
         $('yBanner').className = 'banner ok';
         $('yBanner').innerHTML = `<div class="b-tag">Yearly plan (expected)</div>
           <div class="b-title">You could save about ${litresBig(sv.m3)} of water a year</div>
-          <div class="b-sub">That is ${Math.round(sv.pct)}% less than giving the same amount every day of the year. Worked out with the weather at your farm in ${d.year}, the last full year.</div>`;
+          <div class="b-sub">That is ${Math.round(sv.pct)}% less than giving the same amount every day of the year. Worked out with the weather at your farm over the last 12 months (${d.year}).</div>`;
         $('fTileYearState').textContent = '−' + Math.round(sv.pct) + '%';
       } else {
         $('yBanner').className = 'banner';
@@ -1067,8 +1067,8 @@
       }
       const cols = Y_METHODS.filter(([k]) => k in d.totals_mm);
       const recK = sv ? sv.method : 's2';      // the method the app uses (highlighted)
-      let html = `<div class="tscroll"><table class="yt"><tr><th>${d.year}</th>${cols.map(([k, t]) => `<th class="${k === recK ? 'rec' : ''}">${t}</th>`).join('')}</tr>`;
-      for (const m of d.months) html += `<tr><td>${MONTHS[m.month - 1]}</td>${cols.map(([k]) => `<td class="${k === recK ? 'rec' : ''}">${fmt(conv(m.mm[k], m.days))}</td>`).join('')}</tr>`;
+      let html = `<div class="tscroll"><table class="yt"><tr><th>Month</th>${cols.map(([k, t]) => `<th class="${k === recK ? 'rec' : ''}">${t}</th>`).join('')}</tr>`;
+      for (const m of d.months) html += `<tr><td>${MONTHS[m.month - 1]}${m.year ? ' ' + String(m.year).slice(2) : ''}</td>${cols.map(([k]) => `<td class="${k === recK ? 'rec' : ''}">${fmt(conv(m.mm[k], m.days))}</td>`).join('')}</tr>`;
       const ndays = d.months.reduce((a, m) => a + m.days, 0);
       html += `<tr class="tot"><td>${u === 'lpd' ? 'Average' : 'Year'}</td>${cols.map(([k]) => `<td class="${k === recK ? 'rec' : ''}">${fmt(conv(d.totals_mm[k], ndays))}</td>`).join('')}</tr></table></div>`;
       $('yTable').innerHTML = html;
@@ -1077,9 +1077,9 @@
         <div style="margin-top:4px"><b>Bustan (your canopy)</b>: ${s.target_factor} × Kc × ET₀ (minus rain that counts), with Kc = ${s.kc_full} × (${s.li_a} × canopy cover − ${Math.abs(s.li_b)}) (Al-Muaini et al. 2019).
           ${cp ? `Canopy cover ${Math.round(cp.fgc * 100)}% (photo), Kc ${num(cp.kc, 2)}.` : ''}</div>
         ${palms ? `<div style="margin-top:4px">Litres per palm use about ${big(palms)} palms: the palms we counted, and where crowns touch, the crown area ÷ the space each palm has.</div>` : ''}
-        <div style="margin-top:4px">Weather: ${esc(d.source)}, ${d.year}, the last full calendar year.</div></details>`;
+        <div style="margin-top:4px">Weather: ${esc(d.source)}, ${d.year}: the last 12 complete months.</div></details>`;
       $('yTableCard').hidden = false;
-      if (farmerTab === 'year') $('fUpdated').textContent = 'Based on ' + d.year + ' weather';
+      if (farmerTab === 'year') $('fUpdated').textContent = 'Weather of ' + d.year;
     }
     async function runYear(force) {
       if (!drawnItems.getLayers().length) return;
