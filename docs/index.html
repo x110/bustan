@@ -172,11 +172,11 @@ footer .wrap { display: grid; gap: 6px; }
     <figure style="margin:0">
       <div class="art">
         <video controls preload="metadata" playsinline poster="media/demo-poster.webp"
-          aria-label="Screen recording of Bustan on the Saih Al Khair farm: the farm summary, palm crowns and canopy cover, irrigation blocks with litres per palm a day, and the yearly plan">
+          aria-label="Screen recording of Bustan on the Al Thrwania farm: the farm summary, palm crowns and canopy cover, pruning, irrigation blocks with litres per palm a day, and the yearly plan">
           <source src="media/bustan-demo.mp4" type="video/mp4">
         </video>
       </div>
-      <figcaption class="shotcap">The real app on Saih Al Khair, a 2 ha farm from the study our method comes from. Recorded 19 Dec 2026, 76 seconds, captioned.</figcaption>
+      <figcaption class="shotcap">The real app on Al Thrwania, a 1.9 ha farm in Al Dhafra from the study our method comes from. Recorded 19 Dec 2026, 82 seconds, captioned.</figcaption>
     </figure>
   </div>
 </section>
@@ -196,7 +196,7 @@ footer .wrap { display: grid; gap: 6px; }
       </li>
       <li>
         <h3>Water for each block</h3>
-        <p>Your farm is split into blocks of about half a hectare. Each gets its own amount, in litres per palm a day, from its own canopy and this week's weather.</p>
+        <p>Your farm is split 4 × 4 into 16 blocks along the palm rows. Each gets its own amount, in litres per palm a day, from its own canopy and this week's weather.</p>
       </li>
     </ol>
   </div>
@@ -209,8 +209,8 @@ footer .wrap { display: grid; gap: 6px; }
     <p class="intro">Every number is worked out on your farm from live satellite photos and weather.</p>
     <div class="answers">
       <div><i style="background:#A8D3B1"></i><h3>My farm</h3><p>Size, palms, how much ground the crowns cover, water per palm this week and the expected saving over a year.</p></div>
-      <div><i style="background:#6BAED6"></i><h3>Irrigation</h3><p>Litres per palm a day for each block. A block is flagged “check on the ground” when its canopy has shrunk compared with the same months of earlier years.</p></div>
-      <div><i style="background:#41AB5D"></i><h3>Canopy cover</h3><p>Palm crowns, counted palms and canopy cover on the map, one layer at a time. Dense areas that might benefit from pruning are outlined.</p></div>
+      <div><i style="background:#6BAED6"></i><h3>Irrigation</h3><p>Litres per palm a day for each of 16 blocks. Tap a block for its palms and canopy cover.</p></div>
+      <div><i style="background:#41AB5D"></i><h3>Canopy cover</h3><p>Palm crowns, counted palms and canopy cover on the map, one layer at a time, and where pruning old fronds might save water.</p></div>
       <div><i style="background:#E4D0A4"></i><h3>Yearly plan</h3><p>Water month by month with last year's weather, and the saving against giving the same amount all year.</p></div>
     </div>
   </div>
@@ -222,16 +222,8 @@ footer .wrap { display: grid; gap: 6px; }
       <div class="kick">Irrigation</div>
       <h2>Each block gets its own water.</h2>
       <p class="intro">Blocks follow the palm rows, so no border cuts through a palm. A block with a denser canopy uses more water per palm; a sparse one less.</p>
-      <div class="tablewrap" style="margin-top:26px">
-        <table class="m" style="min-width:0">
-          <tr><th>Block</th><th>Palms</th><th>Canopy</th><th>Litres per palm a day</th></tr>
-          <tr><td>Block 1 ⚠</td><td>62</td><td>53%</td><td><b>181</b></td></tr>
-          <tr><td>Block 2</td><td>38</td><td>40%</td><td><b>162</b></td></tr>
-          <tr><td>Block 3</td><td>76</td><td>64%</td><td><b>183</b></td></tr>
-          <tr><td>Block 4</td><td>66</td><td>63%</td><td><b>193</b></td></tr>
-        </table>
-      </div>
-      <p class="m-cap">From the app: Saih Al Khair, week of 19 Dec 2026. Block 1 is flagged: Sentinel-2 shows its canopy smaller than in the same months of the last 3 years.</p>
+      <p class="intro">On Al Thrwania this week the 16 blocks need between <b>135 and 210 litres per palm a day</b>, 174 on average: about 49,000 litres a day for 279 palms.</p>
+      <p class="m-cap">From the app, week of 19 Dec 2026.</p>
     </div>
     <figure style="margin:0">
       <div class="fieldmap wide"><img src="media/irrigation-blocks.webp" width="1280" height="720"
@@ -245,8 +237,8 @@ footer .wrap { display: grid; gap: 6px; }
   <div class="wrap two">
     <figure style="margin:0">
       <div class="fieldmap wide"><img src="media/canopy-cover.webp" width="1280" height="720"
-        alt="The app's canopy cover tab: the farm shaded in greens by canopy cover, with dense areas outlined in orange"></div>
-      <figcaption class="shotcap">Canopy cover from the 0.5 m photo. Orange: shades more than 70%, might benefit from pruning.</figcaption>
+        alt="The app's canopy cover tab: the farm shaded in greens by canopy cover"></div>
+      <figcaption class="shotcap">Canopy cover from the 0.5 m photo. The darkest green shades 70% or more.</figcaption>
     </figure>
     <div>
       <div class="kick">Canopy cover</div>
@@ -254,6 +246,22 @@ footer .wrap { display: grid; gap: 6px; }
       <p class="intro">The study behind our method drew an ellipse around each palm crown by hand. Bustan finds the crowns on the photo, counts the palms and measures the shade they cast, for any farm in a minute.</p>
       <p class="intro">Free Sentinel-2 photos give the same measure every few days at 10 m. They are shown beside the photo, and need calibration on the ground before they can replace it.</p>
     </div>
+  </div>
+</section>
+
+<section class="s">
+  <div class="wrap two">
+    <div>
+      <div class="kick">Pruning</div>
+      <h2>Where pruning could save water.</h2>
+      <p class="intro">Palms use water in step with the sunlight their crowns catch. Where crowns shade 70% of the ground or more, the study behind our method suggests pruning old fronds could lower water use without lowering the yield: at its research station, palms gave 80–100 kg of dates each while catching only 30–35% of the light.</p>
+      <p class="intro">Bustan shows how much of your farm shades 70% or more, and how to prune: remove dry, broken and the oldest lower fronds, keeping enough green fronds for the bunches.</p>
+    </div>
+    <figure style="margin:0">
+      <div class="fieldmap wide"><img src="media/pruning.webp" width="1280" height="720"
+        alt="The app's pruning card: about 0.6 ha of the farm shades 70% or more, with why and how to prune"></div>
+      <figcaption class="shotcap">Al Thrwania: about 0.6 ha, a third of the planted area, shades 70% or more.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -271,8 +279,8 @@ footer .wrap { display: grid; gap: 6px; }
       </ol>
       <figure style="margin:0">
         <div class="fieldmap wide"><img src="media/yearly-plan.webp" width="1280" height="720"
-          alt="The app's yearly plan: litres per palm a day for each month of 2025 by four methods"></div>
-        <figcaption class="shotcap">Yearly plan for Saih Al Khair with the 2025 weather: 297 litres per palm a day on average with the canopy method, against 968 for one setting all year.</figcaption>
+          alt="The app's yearly plan: litres per palm a day for each month of 2025, the same amount all year against Bustan"></div>
+        <figcaption class="shotcap">Yearly plan for Al Thrwania with the 2025 weather: 287 litres per palm a day on average with Bustan, against 779 for one setting all year</figcaption>
       </figure>
     </div>
   </div>
@@ -316,7 +324,7 @@ footer .wrap { display: grid; gap: 6px; }
 
 <footer>
   <div class="wrap">
-    <div>Bustan · water for every block of date palms. <a href="https://github.com/x110/bustan">Source on GitHub</a> · <a href="https://github.com/x110/bustan/blob/main/JUDGES.md">JUDGES.md</a></div>
+    <div>Bustan · water for every block of date palms. <a href="https://github.com/x110/bustan">Source on GitHub</a> · <a href="https://github.com/x110/bustan/blob/main/JUDGES.md">JUDGES.md</a> · <a href="https://github.com/x110/bustan/blob/main/PAPER.md">The paper</a></div>
     <div>Method: Al-Muaini et al. (2019), Agricultural Water Management 223. Imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics). Contains modified Copernicus Sentinel data. Weather data by Open-Meteo.com (CC BY 4.0).</div>
   </div>
 </footer>

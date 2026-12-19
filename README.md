@@ -5,7 +5,7 @@
 Draw your farm on the map, or try one of three example farms. Bustan then:
 - counts your palms on a high-resolution satellite photo;
 - measures how much ground their crowns cover;
-- splits the farm into irrigation blocks of about half a hectare;
+- splits the farm 4 × 4 into 16 irrigation blocks along the palm rows;
 - tells you how many **litres per palm a day** each block needs this week.
 
 It also works out a yearly plan, month by month, and the water you could save.
@@ -15,6 +15,7 @@ The method comes from field measurements on date palm farms in the UAE: Al-Muain
 - **Judges:** start with [JUDGES.md](JUDGES.md). It has the video, the data flow, what is new and what is real.
 - **Landing page:** https://x110.github.io/bustan/
 - **Video:** [docs/media/bustan-demo.mp4](docs/media/bustan-demo.mp4)
+- **The paper:** [PAPER.md](PAPER.md)
 
 ---
 
@@ -23,9 +24,9 @@ The method comes from field measurements on date palm farms in the UAE: Al-Muain
 | Tab | What you see |
 |---|---|
 | **My farm** | Size, palms, how much ground the crowns cover, water per palm this week, expected saving a year |
-| **Irrigation** | The farm in blocks of about 0.5 ha along the palm rows, each with its own litres per palm a day. Tap a block for its details. A block is flagged **check on the ground** when Sentinel-2 shows its canopy fell compared with the same months of the last 3 years |
-| **Canopy cover** | One map layer at a time: palm crowns, counted palms, canopy cover from the photo (with dense areas that might benefit from pruning), canopy cover from Sentinel-2. Tap the map for the cover at a point |
-| **Yearly plan (expected)** | Water month by month with last year's weather by four methods: the same amount all year, the full-canopy formula, your canopy, and Sentinel-2. Shows the expected saving |
+| **Irrigation** | The farm in 4 × 4 blocks along the palm rows, each with its own litres per palm a day. Tap a block for its details |
+| **Canopy cover** | One map layer at a time: palm crowns, counted palms, canopy cover from the photo, canopy cover from Sentinel-2. Tap the map for the cover at a point. A **Pruning** card shows how much of the farm shades 70% or more, and why and how pruning old fronds might lower the water the palms need |
+| **Yearly plan (expected)** | Water month by month with last year's weather: the same amount all year against Bustan's amount for your canopy, and the expected saving |
 
 ## How the water is worked out
 

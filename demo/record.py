@@ -17,7 +17,7 @@ RAW, SHOTS = HERE / "raw", HERE / "shots"
 shutil.rmtree(RAW, ignore_errors=True); RAW.mkdir(); SHOTS.mkdir(exist_ok=True)
 URL = os.environ.get("BUSTAN_URL", "http://localhost:5000/")
 W, H = 1280, 720
-EXAMPLE = 0          # Example 1: Saih Al Khair, one of the farms in Al-Muaini et al. (2019)
+EXAMPLE = 0          # Example 1: Al Thrwania, one of the farms in Al-Muaini et al. (2019)
 
 pw = ""
 env = HERE.parent / "app" / ".env"
@@ -94,7 +94,7 @@ with sync_playwright() as p:
     caption("Bustan: how much water each block of date palms needs, from satellite photos and weather.")
     shot(pg, "1-welcome")
     pg.wait_for_timeout(4500)
-    caption("Draw your farm, or try an example. This is Saih Al Khair, a farm from the study our method comes from.")
+    caption("Draw your farm, or try an example. This is Al Thrwania, a farm from the study our method comes from.")
     pg.wait_for_timeout(3500)
     pg.click(f'#fSetup .ex-btn[data-example="{EXAMPLE}"]')
     pg.wait_for_selector("#fTabs", state="visible")
@@ -123,7 +123,7 @@ with sync_playwright() as p:
     shot(pg, "4-palms")
     pg.wait_for_timeout(4000)
     pg.check('#hZones input[data-layer="fgc"]'); pg.wait_for_timeout(600)
-    caption("Canopy cover: the share of ground the crowns shade. Orange: dense areas that might benefit from pruning.")
+    caption("Canopy cover: the share of ground the crowns shade. The darkest green is 70% or more.")
     shot(pg, "5-canopy-cover")
     pg.wait_for_timeout(5500)
     pg.check('#hZones input[data-layer="s2"]')
@@ -133,14 +133,20 @@ with sync_playwright() as p:
     caption("The same from free Sentinel-2 photos: coarser, updated every few days, needs calibration on the ground.")
     shot(pg, "6-canopy-sentinel2")
     pg.wait_for_timeout(5500)
+    pg.locator("#hPrune details.more").evaluate("e => { e.open = true; e.scrollIntoView({behavior: 'smooth', block: 'start'}); }")
+    pg.wait_for_timeout(700)
+    results["pruning"] = text(pg, "#hPrune")
+    caption("Where crowns shade 70% or more, pruning old fronds might lower the water the palms need, as the study suggests.")
+    shot(pg, "6b-pruning")
+    pg.wait_for_timeout(6500)
 
     # --- 4. Irrigation by block
     pg.click("#fTileWater"); mark("irrigation")
     wait_and_cut(pg, "document.querySelectorAll('.blk-lbl').length > 0")
     pg.wait_for_timeout(1000)
     w = text(pg, "#wBanner"); results["irrigation_banner"] = w; results["irrigation_table"] = text(pg, "#wResult")
-    nb = first(r"split into (\d+) irrigation blocks", w)
-    caption(f"The farm is split into {nb} irrigation blocks. Each gets its own water from its own canopy cover.")
+    nb = first(r"into (\d+) irrigation blocks", w)
+    caption(f"The farm is split 4 × 4 into {nb} irrigation blocks. Each gets its own water from its own canopy cover.")
     shot(pg, "7-irrigation-blocks")
     pg.wait_for_timeout(5500)
     lbl = pg.locator(".blk-lbl").first.bounding_box()
