@@ -5,4 +5,5 @@ __pycache__/
 *.pyc
 notebooks
 app/cache
-app/.env
+app/.envapp/farms/
+app/farm.previous.geojson

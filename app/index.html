@@ -309,6 +309,21 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
   <script>
+    // Each browser keeps its own farm (localStorage) and a random farm id. Every request to the server carries the id,
+    // so the server keeps one outline per visitor and people trying the app at the same time never overwrite each other.
+    const FARM_KEY = 'bustan.farm', FARM_ID_KEY = 'bustan.farmId';
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* private mode: the farm lasts for this visit */ } },
+    };
+    const FARM_ID = store.get(FARM_ID_KEY) || (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+    store.set(FARM_ID_KEY, FARM_ID);
+    const fetchServer = window.fetch.bind(window);
+    window.fetch = (url, opts = {}) => {
+      if (typeof url === 'string' && url.startsWith('/api/')) opts = { ...opts, headers: { ...(opts.headers || {}), 'X-Farm-Id': FARM_ID } };
+      return fetchServer(url, opts);
+    };
+
     // Start on the farm
     const START = [23.141305, 53.686864];
     const START_ZOOM = 14;
@@ -366,10 +381,12 @@
       (async () => {
         try {
           await earlier;
+          const gj = drawnItems.toGeoJSON();
+          store.set(FARM_KEY, gj.features.length ? JSON.stringify(gj) : null);   // the farm stays in this browser
           const r = await fetch('/api/boundary', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(drawnItems.toGeoJSON())
+            body: JSON.stringify(gj)
           });
           if (!r.ok) throw new Error(r.status);
         } catch (e) {
@@ -385,6 +402,14 @@
     }
     async function load() {
       try {
+        // a farm kept in this browser is sent to the server again (it may have restarted) and offered as "Keep my current farm"
+        let kept = null;
+        try { kept = JSON.parse(store.get(FARM_KEY) || 'null'); } catch (e) { kept = null; }
+        if (kept && kept.features && kept.features.length) {
+          showGeoJSON(kept);
+          await save();
+          choosingFarm = true;
+        }
         await loadFarmSettings();
         syncFarmerState(false);   // always start on the welcome card: search, draw or try an example
       } catch (e) {

@@ -13,6 +13,7 @@ import io
 import json
 import math
 import os
+import re
 import hmac
 import time
 from datetime import date, timedelta
@@ -210,10 +211,27 @@ def get_token():
     return _token["value"]
 
 
+# Each visitor's browser keeps its own farm and sends a random id with every request (header X-Farm-Id), so
+# visitors never overwrite each other's farm. Without the header (local use, scripts) the farm is farm.geojson.
+FARMS_DIR = os.path.join(HERE, "farms")         # one outline per visitor; the browser re-sends it if this is wiped
+_FARM_ID = re.compile(r"^[A-Za-z0-9-]{8,64}$")
+
+
+def farm_id():
+    fid = request.headers.get("X-Farm-Id", "") if request else ""
+    return fid if _FARM_ID.match(fid) else None
+
+
+def boundary_file():
+    fid = farm_id()
+    return os.path.join(FARMS_DIR, fid + ".geojson") if fid else BOUNDARY_FILE
+
+
 def read_boundary():
-    if not os.path.exists(BOUNDARY_FILE):
+    path = boundary_file()
+    if not os.path.exists(path):
         return {"type": "FeatureCollection", "features": []}
-    with open(BOUNDARY_FILE) as f:
+    with open(path) as f:
         return json.load(f)
 
 
@@ -230,11 +248,17 @@ def get_boundary():
 @app.put("/api/boundary")
 def put_boundary():
     new = request.get_json(force=True)
-    old = read_boundary()
-    if old.get("features") and old != new:      # keep one backup, so an example or a redraw never loses a saved farm
-        with open(os.path.join(HERE, "farm.previous.geojson"), "w") as f:
-            json.dump(old, f)
-    with open(BOUNDARY_FILE, "w") as f:
+    if not isinstance(new, dict) or new.get("type") != "FeatureCollection" or len(json.dumps(new)) > 200_000:
+        return jsonify(error="Send the farm as a GeoJSON FeatureCollection."), 400
+    path = boundary_file()
+    if path == BOUNDARY_FILE:
+        old = read_boundary()
+        if old.get("features") and old != new:      # keep one backup, so an example or a redraw never loses a saved farm
+            with open(os.path.join(HERE, "farm.previous.geojson"), "w") as f:
+                json.dump(old, f)
+    else:
+        os.makedirs(FARMS_DIR, exist_ok=True)
+    with open(path, "w") as f:
         json.dump(new, f)
     return jsonify(ok=True)
 
@@ -812,10 +836,16 @@ SETTINGS_FILE = os.path.join(HERE, "farm_settings.json")   # the farm's weekly i
 VEG_MIN = 0.2                    # Crop health zones: count only vegetated pixels (NDVI >= this) when asked, so bare sand and buildings are left out
 
 
+def settings_file():
+    fid = farm_id()
+    return os.path.join(FARMS_DIR, fid + ".settings.json") if fid else SETTINGS_FILE
+
+
 def read_settings():
-    if not os.path.exists(SETTINGS_FILE):
+    path = settings_file()
+    if not os.path.exists(path):
         return {}
-    with open(SETTINGS_FILE) as f:
+    with open(path) as f:
         return json.load(f)
 
 
@@ -827,7 +857,8 @@ def get_farm_settings():
 @app.put("/api/farm-settings")
 def put_farm_settings():
     data = request.get_json(force=True) or {}
-    with open(SETTINGS_FILE, "w") as f:
+    os.makedirs(FARMS_DIR, exist_ok=True)
+    with open(settings_file(), "w") as f:
         json.dump({"irrigation_value": data.get("irrigation_value"),
                    "irrigation_unit": "m3" if data.get("irrigation_unit") == "m3" else "mm"}, f)
     return jsonify(ok=True)
