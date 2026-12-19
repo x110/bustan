@@ -176,9 +176,14 @@ app = Flask(__name__)
 APP_PASSWORD = os.environ.get("BUSTAN_PASSWORD", "")
 
 
+@app.get("/healthz")
+def healthz():                                   # for the host's health check; reveals nothing
+    return "ok"
+
+
 @app.before_request
 def require_password():
-    if not APP_PASSWORD:
+    if not APP_PASSWORD or request.path == "/healthz":
         return None
     auth = request.authorization
     ok = (auth is not None and auth.password is not None
@@ -1493,4 +1498,5 @@ def water_year():
 
 if __name__ == "__main__":
     # Debug mode is only safe when nobody else can reach the app.
-    app.run(debug=not APP_PASSWORD, port=5000)
+    # Online it runs under gunicorn instead (see render.yaml): gunicorn server:app
+    app.run(debug=not APP_PASSWORD, port=int(os.environ.get("PORT", 5000)))

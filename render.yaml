@@ -1,0 +1,24 @@
+# Render blueprint: New > Blueprint, pick this repository. Then fill the secrets in the dashboard.
+services:
+  - type: web
+    name: bustan
+    runtime: python
+    rootDir: app
+    plan: standard              # 2 GB: counting palms on a large farm (up to 150 ha) needs up to about 1.5 GB
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    # one process with threads, so all requests share the image and weather caches
+    startCommand: gunicorn server:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 300
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: SH_PROVIDER         # sentinelhub or cdse
+        sync: false
+      - key: SH_CLIENT_ID
+        sync: false
+      - key: SH_CLIENT_SECRET
+        sync: false
+      - key: BUSTAN_PASSWORD     # optional: leave empty for an open demo
+        sync: false
