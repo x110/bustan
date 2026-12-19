@@ -142,6 +142,21 @@ Sentinel-2 needs Sentinel Hub or Copernicus Data Space keys. The photo and the w
 
 ---
 
+## User testing
+
+Two people tried Bustan and gave feedback.
+
+- **Qusai, an MEP engineer**, found the idea innovative and useful for smart agriculture, especially for cutting water use and finding the real water needs of the trees. He stressed the need to validate the measurements, to understand how accurate they are, and to adapt the system to different tree types and growing conditions.
+- **Ali, an architecture professional**, liked the interface, the interactive farm map and the analytics. He noted that farmers may hesitate to rely only on satellite data, and may want to check it against measurements from their own farm.
+
+**What we learned.** Both saw value in the approach. Their feedback confirmed that the results must stay easy to understand, and pointed to two next steps:
+- **Confidence in the numbers:** show how accurate the recommendations are.
+- **On-farm measurements:** combine the satellite results with direct measurements on the farm, such as water meters or soil moisture sensors on a few blocks.
+
+Neither tester is a farmer; testing with date palm farmers is still to come. During judging, the app logs which farm each visitor tries and what it answers (no names or IP addresses), so we can see how it is used.
+
+---
+
 ## 5. What is real, and what is not
 
 **Live, real data.** Nothing in the app is mocked:
