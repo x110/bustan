@@ -134,6 +134,14 @@ footer .wrap { display: grid; gap: 6px; }
 .btn.alt { color: var(--frond); background: transparent; }
 .btn.alt:hover { background: #E6EEE6; }
 .fieldmap.wide { aspect-ratio: 16 / 9; }
+.save { background: #DDEFE2; border-block: 1px solid #B9DCC3; }
+.stats { margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
+.stats div { border-top: 3px solid var(--frond); padding-top: 16px; }
+.stats b { display: block; font: 800 clamp(44px, 6vw, 72px)/1 var(--display); color: var(--frond-deep); letter-spacing: -0.03em; }
+.stats span { display: block; margin-top: 10px; font-size: 18px; color: var(--ink); }
+.stats small { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
+.save .m-cap { margin-top: 28px; max-width: 70ch; }
+@media (max-width: 900px) { .stats { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
 .real { margin-top: 36px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .real div { padding: 22px 24px; border-radius: 18px; background: var(--white); border: 1px solid var(--line); }
 .real h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
@@ -150,6 +158,7 @@ footer .wrap { display: grid; gap: 6px; }
     Bustan
   </a>
   <nav aria-label="Page sections">
+    <a href="#saving">The saving</a>
     <a href="#how">How it works</a>
     <a href="#tabs">What you get</a>
     <a href="#worked">The method</a>
@@ -162,7 +171,7 @@ footer .wrap { display: grid; gap: 6px; }
   <div class="wrap">
     <div>
       <h1>Water for every block of your palms.</h1>
-      <p class="lede">Draw your farm. Bustan counts your palms from space and tells you how many litres each block needs, this week and all year.</p>
+      <p class="lede">Draw your farm. Bustan counts your palms from space and tells you how many litres each block needs. On two farms from the study behind it, that is <b>about two-thirds less water</b> than one setting all year.</p>
       <div class="cta">
         <a class="btn go" href="media/bustan-demo.mp4">Watch the video</a>
         <a class="btn alt" href="https://github.com/x110/bustan/blob/main/JUDGES.md">For judges</a>
@@ -178,6 +187,20 @@ footer .wrap { display: grid; gap: 6px; }
       </div>
       <figcaption class="shotcap">The real app on Al Thrwania, a 1.9 ha farm in Al Dhafra from the study our method comes from. Recorded 19 Dec 2026, 82 seconds, captioned.</figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="s save" id="saving">
+  <div class="wrap">
+    <div class="kick">The saving</div>
+    <h2>About two-thirds less water.</h2>
+    <p class="intro">Most farms give their palms one amount all year, set high enough for the hottest weeks. Bustan gives each month only what your canopy needs.</p>
+    <div class="stats">
+      <div><b>63%</b><span>less irrigation water a year</span><small>Al Thrwania, 1.9 ha, 279 palms</small></div>
+      <div><b>50 million</b><span>litres saved a year on that one farm</span><small>about 20 Olympic swimming pools</small></div>
+      <div><b>180,000</b><span>litres saved per palm a year</span><small>287 instead of 779 litres per palm a day, on average</small></div>
+    </div>
+    <p class="m-cap">From the app's yearly plan with the 2025 weather at each farm. On Saih Al Khair, the other study farm, the saving is 69%: 59 million litres a year. The comparison is with one setting all year, sized for the hottest week; your own saving depends on how you water today.</p>
   </div>
 </section>
 
