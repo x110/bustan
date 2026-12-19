@@ -190,6 +190,7 @@
           <button id="fDrawCancel" type="button" hidden>Cancel</button>
           <button id="fKeep" type="button" class="textbtn" hidden>Keep my current farm</button>
         </div>
+        <div class="sm" style="margin-top:10px;color:#6b6b6b">To improve Bustan we record the farm you try, the tabs you open and the results shown. No names or IP addresses.</div>
       </div>
 
       <div id="tabFarm" class="tabpanel" role="tabpanel" aria-labelledby="fTileFarm" hidden>
@@ -372,7 +373,11 @@
       let p;
       do { p = boundaryPending; await p; } while (p !== boundaryPending);
     }
-    function save() {
+    // A small log of what visitors do (see the note on the welcome card): no names, no IP addresses
+    function logEvent(event, value) {
+      fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event, value }) }).catch(() => {});
+    }
+    function save(source = 'drawn') {
       let done;
       const earlier = boundaryPending;                                 // saves go one after another, never out of order
       boundaryPending = new Promise(resolve => { done = resolve; });   // set before anything below can start a request
@@ -383,7 +388,7 @@
           await earlier;
           const gj = drawnItems.toGeoJSON();
           store.set(FARM_KEY, gj.features.length ? JSON.stringify(gj) : null);   // the farm stays in this browser
-          const r = await fetch('/api/boundary', {
+          const r = await fetch('/api/boundary?source=' + encodeURIComponent(source), {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(gj)
@@ -407,9 +412,10 @@
         try { kept = JSON.parse(store.get(FARM_KEY) || 'null'); } catch (e) { kept = null; }
         if (kept && kept.features && kept.features.length) {
           showGeoJSON(kept);
-          await save();
+          await save('restored');
           choosingFarm = true;
         }
+        logEvent('open', kept ? 'has-farm' : 'new');
         await loadFarmSettings();
         syncFarmerState(false);   // always start on the welcome card: search, draw or try an example
       } catch (e) {
@@ -434,8 +440,8 @@
       save();
       e.layer.openPopup();
     });
-    map.on(L.Draw.Event.EDITED, (e) => { e.layers.eachLayer(describe); save(); });
-    map.on(L.Draw.Event.DELETED, save);
+    map.on(L.Draw.Event.EDITED, (e) => { e.layers.eachLayer(describe); save('edited'); });
+    map.on(L.Draw.Event.DELETED, () => save('deleted'));
 
     // keep the farmer screen in step with the boundary (runs after the handlers above have updated it)
     let drawing = false, lastDrawStop = 0;
@@ -686,6 +692,7 @@
     function selectTab(tab) {
       map.closePopup();            // the farm summary is home: tapping the open Water stress tab again goes back to it
       farmerTab = (tab === farmerTab && tab !== 'farm') ? 'farm' : tab;
+      logEvent('tab', farmerTab);
       applyTab();
     }
     function applyTab() {                // show what the current tab needs (the map is never moved here)
@@ -818,6 +825,7 @@
       const k = e.target.dataset && e.target.dataset.layer;
       if (!k) return;
       for (const x of H_LAYERS) hOn[x] = x === k;            // one layer at a time
+      logEvent('layer', k);
       if (k === 's2') loadS2();
       redrawHealth();
     });
@@ -1113,7 +1121,7 @@
     document.querySelectorAll('.ex-btn').forEach(b => b.addEventListener('click', async () => {
       choosingFarm = false; farmerTab = 'farm';
       showGeoJSON(EXAMPLES[+b.dataset.example]);
-      await save();
+      await save('example-' + (+b.dataset.example + 1));
       syncFarmerState(true);
     }));
 

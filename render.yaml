@@ -11,6 +11,10 @@ services:
     startCommand: gunicorn server:app --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 300
     healthCheckPath: /healthz
     autoDeploy: true
+    disk:                       # keeps the visit log across restarts and redeploys (the rest of the disk is wiped)
+      name: bustan-data
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.13.5
@@ -22,3 +26,7 @@ services:
         sync: false
       - key: BUSTAN_PASSWORD     # optional: leave empty for an open demo
         sync: false
+      - key: BUSTAN_LOG_DIR
+        value: /var/data/logs
+      - key: BUSTAN_LOG_TOKEN    # Render makes a random value; download the log at /api/log?token=<it>
+        generateValue: true

@@ -7,3 +7,4 @@ notebooks
 app/cache
 app/.envapp/farms/
 app/farm.previous.geojson
+app/logs/

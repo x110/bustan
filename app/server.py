@@ -15,6 +15,7 @@ import math
 import os
 import re
 import hmac
+import threading
 import time
 from datetime import date, timedelta
 
@@ -176,6 +177,77 @@ app = Flask(__name__)
 APP_PASSWORD = os.environ.get("BUSTAN_PASSWORD", "")
 
 
+# ---------------- Visit log: which farm each visitor tried and what the app answered ----------------
+# One JSON line per event in LOG_DIR/events.jsonl, also printed to the console (the host's log viewer).
+# No names, no IP addresses: only the random farm id the browser makes, the outline and the results.
+LOG_DIR = os.environ.get("BUSTAN_LOG_DIR", os.path.join(HERE, "logs"))
+LOG_TOKEN = os.environ.get("BUSTAN_LOG_TOKEN", "")      # set it to download the log at /api/log?token=...
+_log_lock = threading.Lock()
+
+
+def log_event(kind, **data):
+    rec = {"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "farm_id": farm_id(), "event": kind, **data}
+    line = json.dumps(rec, ensure_ascii=False)
+    print("EVENT " + line, flush=True)
+    try:
+        with _log_lock:
+            os.makedirs(LOG_DIR, exist_ok=True)
+            with open(os.path.join(LOG_DIR, "events.jsonl"), "a") as f:
+                f.write(line + "\n")
+    except OSError:
+        pass
+
+
+def _results_of(path, d):
+    """The few numbers a visitor saw, from an API answer (images left out)."""
+    if path == "/api/crowns":
+        return {"palms": d.get("palms"), "fgc": d.get("fgc"), "expected_palms": d.get("expected_palms"), "area_ha": d.get("area_ha")}
+    if path == "/api/waterstress":
+        w = d.get("water") or {}
+        return {"state": d.get("state"), "palms": w.get("palms"), "fgc": w.get("fgc"),
+                "litres_palm_day": w.get("litres_palm_day"), "m3_week": w.get("target_m3_week"),
+                "n_blocks": (w.get("blocks") or {}).get("n_blocks"), "error": d.get("water_error")}
+    if path == "/api/water-year":
+        sv = d.get("saving") or {}
+        return {"year": d.get("year"), "saving_m3": sv.get("m3"), "saving_pct": sv.get("pct"), "palms": d.get("palms")}
+    if path == "/api/fgc-s2":
+        return {"fgc": d.get("fgc"), "date": d.get("date")}
+    return {}
+
+
+@app.after_request
+def log_results(resp):
+    if request.path in ("/api/crowns", "/api/waterstress", "/api/water-year", "/api/fgc-s2") and resp.is_json:
+        try:
+            d = resp.get_json(silent=True) or {}
+            if resp.status_code >= 400:
+                log_event("error", api=request.path, status=resp.status_code, error=str(d.get("error"))[:300])
+            else:
+                log_event("result", api=request.path, **_results_of(request.path, d))
+        except Exception:
+            pass
+    return resp
+
+
+@app.post("/api/event")
+def post_event():
+    d = request.get_json(silent=True) or {}
+    kind = str(d.get("event", ""))[:40]
+    if kind in ("open", "tab", "layer"):
+        log_event(kind, value=str(d.get("value", ""))[:60])
+    return jsonify(ok=True)
+
+
+@app.get("/api/log")
+def get_log():
+    if not LOG_TOKEN or not hmac.compare_digest(request.args.get("token", "").encode(), LOG_TOKEN.encode()):
+        return jsonify(error="not found"), 404
+    path = os.path.join(LOG_DIR, "events.jsonl")
+    if not os.path.exists(path):
+        return Response("", mimetype="application/x-ndjson")
+    return send_from_directory(LOG_DIR, "events.jsonl", mimetype="application/x-ndjson", as_attachment=True)
+
+
 @app.get("/healthz")
 def healthz():                                   # for the host's health check; reveals nothing
     return "ok"
@@ -265,6 +337,8 @@ def put_boundary():
         os.makedirs(FARMS_DIR, exist_ok=True)
     with open(path, "w") as f:
         json.dump(new, f)
+    src = request.args.get("source", "")
+    log_event("farm", source=src[:20] if re.match(r"^[a-z0-9-]*$", src) else "", farm=new)
     return jsonify(ok=True)
 
 
