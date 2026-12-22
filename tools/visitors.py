@@ -19,7 +19,16 @@ SAVE = ROOT / "app" / "logs" / "render-events.jsonl"      # app/logs/ is in .git
 UAE = timedelta(hours=4)
 NAMES = {"farm": "My farm", "water": "Irrigation", "health": "Canopy cover", "year": "Yearly plan",
          "crowns": "palm crowns", "dots": "counted palms", "fgc": "canopy cover (photo)", "s2": "canopy cover (Sentinel-2)"}
-EXAMPLES = {"1": "Al Thrwania", "2": "Saih Al Khair"}
+# examples by their centre (the numbering changed over time; Al Mezair'a was an example until 20 Dec)
+EXAMPLES = [("Al Thrwania", 23.3607, 53.7767), ("Saih Al Khair", 23.3625, 53.7841), ("Al Mezair'a", 23.1401, 53.9805)]
+
+
+def example_name(shp):
+    if shp:
+        for name, la, lo in EXAMPLES:
+            if abs(shp[1] - la) < 0.002 and abs(shp[2] - lo) < 0.002:
+                return name
+    return "?"
 
 
 def setting(name):
@@ -58,6 +67,12 @@ def when(t):
     return (datetime.strptime(t, "%Y-%m-%dT%H:%M:%SZ") + UAE)
 
 
+def hm(t, start):
+    """Time of day, with the date when it is not the visit's first day."""
+    d = when(t)
+    return f"{d:%H:%M}" if d.date() == start.date() else f"{d:%d %b %H:%M}"
+
+
 def farm_shape(fc):
     """Area in hectares and centre of the first polygon."""
     try:
@@ -90,23 +105,23 @@ def main():
     for n, (fid, ev) in enumerate(people, 1):
         start, end = when(ev[0]["t"]), when(ev[-1]["t"])
         mins = (end - start).total_seconds() / 60
-        print(f"Visitor {n}  ({fid[:8]})  {start:%a %d %b %H:%M} to {end:%H:%M}, {mins:.0f} min")
+        print(f"Visitor {n}  ({fid[:8]})  {start:%a %d %b %H:%M} to {hm(ev[-1]["t"], start)}, {mins:.0f} min")
         tabs, layers = Counter(), Counter()
         last_result = {}
         for e in ev:
             k = e["event"]
             if k == "farm":
                 src = e.get("source") or "drew a farm"
+                if src == "drawn": src = "drew a farm"
                 shp = farm_shape(e.get("farm") or {})
                 where = f", {shp[0]:.1f} ha at {shp[1]:.4f}, {shp[2]:.4f}" if shp else ""
                 if src.startswith("example-"):
-                    i = src.split("-")[1]
-                    src = f"picked Example {i} ({EXAMPLES.get(i, '?')})"
+                    src = f"picked example {example_name(shp)}"
                     totals["example"] += 1
-                elif src in ("drew a farm", "edited"):
+                elif src in ("drew a farm", "drawn", "edited"):
                     totals["drawn"] += 1
                 if src != "restored":
-                    print(f"   {when(e['t']):%H:%M}  {src}{where}")
+                    print(f"   {hm(e['t'], start)}  {src}{where}")
             elif k == "tab":
                 tabs[e.get("value")] += 1
             elif k == "layer":
@@ -114,7 +129,7 @@ def main():
             elif k == "result":
                 last_result[e.get("api")] = e
             elif k == "error":
-                print(f"   {when(e['t']):%H:%M}  error on {e.get('api')}: {e.get('error')}")
+                print(f"   {hm(e['t'], start)}  error on {e.get('api')}: {e.get('error')}")
                 totals["errors"] += 1
         if tabs:
             print("   tabs:   " + ", ".join(f"{NAMES.get(t, t)} ×{c}" for t, c in tabs.most_common()))
